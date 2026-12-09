@@ -863,3 +863,23 @@
 .gta-claim-btn { width: 100%; min-height: 46px; border: 0; font-weight: 800; }
 .gta-claim-btn:disabled { opacity: 0.6; }
 .gta-msg.is-ok { border: 1px solid rgba(80, 220, 130, 0.55); background: rgba(80, 220, 130, 0.12); }
+
+/* Last GTA giveaway winner banner */
+.gta-congrats {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 20px;
+  border: 1px solid rgba(232, 193, 88, 0.55);
+  border-radius: var(--radius-md);
+  background: linear-gradient(120deg, rgba(232, 193, 88, 0.2), rgba(255, 79, 163, 0.12) 60%, rgba(10, 20, 40, 0.6));
+  box-shadow: 0 16px 50px rgba(232, 193, 88, 0.12);
+}
+.gta-congrats[hidden] { display: none; }
+.gta-congrats-icon { flex: none; font-size: 2.2rem; line-height: 1; }
+.gta-congrats p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.gta-congrats .gta-congrats-title { margin-bottom: 2px; color: #f3d27a; font-size: 1.2rem; font-weight: 900; }
+@media (max-width: 560px) {
+  .gta-congrats { padding: 14px 16px; gap: 12px; }
+  .gta-congrats-icon { font-size: 1.8rem; }
+}

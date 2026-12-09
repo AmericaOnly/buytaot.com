@@ -69,15 +69,24 @@
       <main class="main-stage giveaways-page" id="top">
         <div class="gw" id="giveawayApp">
 
+          <!-- Last GTA giveaway winner (name set in giveaways-data.js: gtaGiveaway.lastWinner) -->
+          <div class="gta-congrats" data-gta-congrats hidden>
+            <span class="gta-congrats-icon" aria-hidden="true">🏆</span>
+            <div>
+              <p class="gta-congrats-title">Congratulations, <span data-gta-last-winner>Jason H.</span>!</p>
+              <p>Winner of our first Grand Theft Auto Console Giveaway. Thank you to everyone who entered. Round 2 is on now!</p>
+            </div>
+          </div>
+
           <!-- GTA CONSOLE GIVEAWAY (limited time; toggle in giveaways-data.js) -->
           <section class="gta" id="gta" aria-labelledby="gta-title" data-gta hidden>
             <div class="gta-top">
-              <span class="gta-badge"><span aria-hidden="true"></span> Limited time · 10 days only</span>
+              <span class="gta-badge"><span aria-hidden="true"></span> Round 2 · Winner announced New Year's Day</span>
               <span class="gta-pad" aria-hidden="true">🎮</span>
             </div>
-            <p class="gta-kicker">TAOT presents</p>
+            <p class="gta-kicker">TAOT presents · Round 2</p>
             <h2 id="gta-title">The Grand Theft Auto<br><span>Console Giveaway</span></h2>
-            <p class="gta-lede">Win <b data-gta-prize>a gaming console with Grand Theft Auto</b>. Every <b>$<span data-gta-per>50</span></b> of TAOT you buy = <b>10 entries</b>. The more you buy, the better your chances.</p>
+            <p class="gta-lede">Win <b data-gta-prize>a gaming console with Grand Theft Auto</b>. It only takes <b>$<span data-gta-per>25</span></b> to get in: every $<span data-gta-per>25</span> of TAOT you buy = <b>10 entries</b>. The more you buy, the better your chances. The winner is announced <b>January 1</b>.</p>
 
             <div class="gta-clock" aria-live="polite">
               <p data-gta-clock-label>Giveaway ends in</p>
@@ -92,7 +101,7 @@
             <ol class="gta-steps">
               <li><b>Copy your receive address</b><span>from the wallet you buy TAOT with: Coinbase, MetaMask, the Base app, or any other wallet.</span></li>
               <li><b>Sign up below</b><span>Paste your address and add your name, email and phone so we can reach you if you win.</span></li>
-              <li><b>Buy TAOT with that wallet</b><span>Every $<span data-gta-per>50</span> you buy until the giveaway ends gets you 10 entries. We cover swap fees: $47+ counts as $50, $94+ as $100, and so on. Entries are counted automatically.</span></li>
+              <li><b>Buy TAOT with that wallet</b><span>A $<span data-gta-per>25</span> minimum buy gets you in. Every $<span data-gta-per>25</span> you buy until the giveaway ends gets you 10 entries. We cover swap fees: $23.50+ counts as $25, $47+ as $50, and so on. Entries are counted automatically.</span></li>
             </ol>
 
             <details class="gta-help">
@@ -125,7 +134,7 @@
 
             <div class="gta-me" data-gta-me aria-live="polite" hidden></div>
 
-            <p class="gta-fine">Only buys made <b>after you sign up</b>, from the wallet you entered, count. Entries are based on net buys (TAOT bought minus TAOT sold), in USD at the time of each trade. The winner is announced on this page after the giveaway ends. No purchase necessary; see the <a href="#rules">official rules</a>. Not affiliated with or endorsed by Rockstar Games or any console maker.</p>
+            <p class="gta-fine">Only buys made <b>after you sign up</b>, from the wallet you entered, count. Entries are based on net buys (TAOT bought minus TAOT sold), in USD at the time of each trade. Round 2 is a new drawing with its own sign-up list, so if you entered round 1, sign up again. Entries close Thursday, December 31 at 11:59 PM ET, and the winner is announced on this page on New Year's Day. No purchase necessary; see the <a href="#rules">official rules</a>. Not affiliated with or endorsed by Rockstar Games or any console maker.</p>
           </section>
 
           <p class="gw-sample-note" data-sample-note hidden>Preview: the winners and download count below are sample data. Replace them in giveaways-data.js before launch.</p>

@@ -25,13 +25,14 @@ export const giveawayConfig = {
 
   // GTA Console Giveaway (the card at the very top of the page).
   // Set active to false to hide it. Sign-ups and entries are tracked by the TAOT tracker.
-  // endsAt must match GTA_END in the tracker (Thu Dec 3, 2026, 4:45 PM ET = winner announced).
+  // endsAt must match GTA_END in the tracker (round 2: Thu Dec 31, 2026, 11:59 PM ET).
   gtaGiveaway: {
     active: true,
     prize: "a gaming console with Grand Theft Auto",
-    endsAt: "2026-12-03T16:45:00-05:00",
-    usdPerEntry: 50,
+    endsAt: "2026-12-31T23:59:59-05:00", // round 2: winner announced New Year's Day
+    usdPerEntry: 25,
     winner: null, // after the drawing: "0x…winning wallet"
+    lastWinner: "Jason H.", // round 1 winner, shown in the banner above the giveaway (null hides it)
   },
 
   // Community milestone tracker: put the current app download count here

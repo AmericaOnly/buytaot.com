@@ -289,8 +289,14 @@ try {
   $("[data-gta-jump]").hidden = false;
   box.querySelectorAll("[data-gta-per]").forEach((el) => (el.textContent = g.usdPerEntry));
   if (g.prize) $("[data-gta-prize]").textContent = g.prize;
+  if (g.lastWinner) {
+    $("[data-gta-last-winner]").textContent = g.lastWinner;
+    $("[data-gta-congrats]").hidden = false;
+  }
 
-  const GTA_KEY = "taot-gta-wallet";
+  // Round 2 has its own sign-up list, so it has its own saved-wallet key. A round 1 wallet is only used to prefill the form.
+  const GTA_KEY = "taot-gta-wallet-r2";
+  const GTA_KEY_R1 = "taot-gta-wallet";
   const end = new Date(g.endsAt).getTime();
   const endLabel = new Date(end).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " ET";
   const form = $("[data-gta-form]");
@@ -321,13 +327,13 @@ try {
     me.className = "gta-me is-ended";
     me.innerHTML = w
       ? `<b>🏆 Winner</b><code>${esc(w)}</code><small>Congratulations! We'll contact the winner using the details they entered.</small>`
-      : `<b>Entries are closed.</b><small>Thanks for entering! The winner will be announced here soon.</small>`;
+      : `<b>Entries are closed.</b><small>Thanks for entering! The winner will be announced here on New Year's Day.</small>`;
   }
 
   function showMe(s) {
     me.hidden = false;
     me.className = "gta-me";
-    const n = s.entries || 0; // tracker: 10 entries per $50 ($47+ counts)
+    const n = s.entries || 0; // tracker: 10 entries per $25 ($23.50+ counts)
     const since = new Date(s.signedUpAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
     me.innerHTML = `
       <div class="gta-me-count"><b>${n}</b><span>entr${n === 1 ? "y" : "ies"}</span></div>
@@ -455,8 +461,9 @@ try {
   // Returning visitor: show their entries. Prefill from the weekly checker's saved wallet if there is one.
   try {
     const saved = localStorage.getItem(GTA_KEY);
+    const prefill = localStorage.getItem(GTA_KEY_R1) || localStorage.getItem(REMEMBER_KEY);
     if (saved) lookup(saved);
-    else if (localStorage.getItem(REMEMBER_KEY)) form.address.value = localStorage.getItem(REMEMBER_KEY);
+    else if (prefill) form.address.value = prefill;
   } catch { /* storage unavailable */ }
 })();
 
