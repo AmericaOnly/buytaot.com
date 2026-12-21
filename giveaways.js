@@ -284,15 +284,16 @@ try {
 (function gtaGiveaway() {
   const g = cfg.gtaGiveaway;
   const box = $("[data-gta]");
+  // The congrats banner for the last winner shows on its own, even when no GTA giveaway is running.
+  if (g?.lastWinner && $("[data-gta-congrats]")) {
+    $("[data-gta-last-winner]").textContent = g.lastWinner;
+    $("[data-gta-congrats]").hidden = false;
+  }
   if (!g?.active || !box) return;
   box.hidden = false;
   $("[data-gta-jump]").hidden = false;
   box.querySelectorAll("[data-gta-per]").forEach((el) => (el.textContent = g.usdPerEntry));
   if (g.prize) $("[data-gta-prize]").textContent = g.prize;
-  if (g.lastWinner) {
-    $("[data-gta-last-winner]").textContent = g.lastWinner;
-    $("[data-gta-congrats]").hidden = false;
-  }
 
   // Round 2 has its own sign-up list, so it has its own saved-wallet key. A round 1 wallet is only used to prefill the form.
   const GTA_KEY = "taot-gta-wallet-r2";

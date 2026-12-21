@@ -27,7 +27,7 @@ export const giveawayConfig = {
   // Set active to false to hide it. Sign-ups and entries are tracked by the TAOT tracker.
   // endsAt must match GTA_END in the tracker (round 2: Thu Dec 31, 2026, 11:59 PM ET).
   gtaGiveaway: {
-    active: true,
+    active: false, // round 2 taken down 2026-12-21 (the congrats banner below still shows)
     prize: "a gaming console with Grand Theft Auto",
     endsAt: "2026-12-31T23:59:59-05:00", // round 2: winner announced New Year's Day
     usdPerEntry: 25,
