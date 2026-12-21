@@ -15,6 +15,7 @@ export default defineConfig({
         tokenomics: resolve(__dirname, "tokenomics.html"),
         university: resolve(__dirname, "university.html"),
         referral: resolve(__dirname, "referral.html"),
+        ezway: resolve(__dirname, "ezway.html"),
         privacy: resolve(__dirname, "privacy/index.html"),
       },
     },
