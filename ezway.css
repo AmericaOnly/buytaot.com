@@ -86,3 +86,6 @@ a.ezway-more-card:hover { border-color: rgba(232,193,88,0.6); transform: transla
   .ezway-more-card > span:last-child { font-size: 0.88rem; }
   .ezway-text { font-size: 0.98rem; line-height: 1.6; }
 }
+.ezway-offer ol a { color: var(--blue-soft); font-weight: 700; white-space: nowrap; }
+.ezway-nowrap { white-space: nowrap; }
+.ezway-btn { text-align: center; flex-wrap: wrap; }
