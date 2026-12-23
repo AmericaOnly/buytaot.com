@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Share TAOT and earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="The America Only Token">
+    <meta property="og:title" content="TAOT Affiliate Program | The America Only Token">
+    <meta property="og:description" content="Share TAOT and earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.">
+    <meta property="og:url" content="https://buytaot.com/affiliate">
+    <meta property="og:image" content="https://buytaot.com/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="TAOT logo with The America Only Token social preview">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TAOT Affiliate Program | The America Only Token">
+    <meta name="twitter:description" content="Share TAOT and earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.">
+    <meta name="twitter:image" content="https://buytaot.com/social-card.png">
+    <meta name="twitter:image:alt" content="TAOT logo with The America Only Token social preview">
+    <title>TAOT Affiliate Program | The America Only Token</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="affiliate.css">
+  </head>
+  <body>
+    <div class="patriot-scan" aria-hidden="true"></div>
+
+    <div class="layout-shell">
+      <aside class="side-rail" aria-label="TAOT navigation">
+        <a class="rail-brand" href="index.html" aria-label="TAOT home">
+          <img class="brand-logo" src="/images/taot.png" alt="TAOT logo">
+          <span>TAOT</span>
+        </a>
+        <nav class="rail-nav">
+          <a href="index.html#token">Token</a>
+          <a href="tokenomics.html">Tokenomics</a>
+          <a href="university.html">TAOT University</a>
+          <a href="index.html#base">Base Network</a>
+          <a href="wallets.html">Wallets</a>
+          <a href="available.html">Available On</a>
+          <a href="giveaways.html">Giveaways</a>
+          <a href="index.html#connect">Get TAOT</a>
+          <a href="podcast.html">Podcast</a>
+          <a href="#community">Social Media</a>
+          <a href="https://whitepaper.buytaot.com" target="_blank" rel="noreferrer">Whitepaper</a>
+          <a href="https://vault.buytaot.com" target="_blank" rel="noreferrer">Vault</a>
+          <a href="tokenization.html">Tokenization Services</a>
+          <div class="language-picker notranslate" translate="no">
+            <label for="siteLanguage">Language</label>
+            <select id="siteLanguage" data-language-select aria-label="Select language">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="zh-CN">简体中文</option>
+            </select>
+            <div id="google_translate_element" aria-hidden="true"></div>
+          </div>
+        </nav>
+        <button class="wallet-button" id="connectWallet" type="button">
+          <span class="wallet-dot" aria-hidden="true"></span>
+          <span id="walletLabel">Connect</span>
+        </button>
+      </aside>
+
+      <main class="main-stage affiliate-page" id="top">
+        <section class="podcast-section">
+          <noscript><p>This page needs JavaScript to sign you in.</p></noscript>
+
+          <!-- Visitors: what the program is, and sign-in -->
+          <div data-view="landing">
+            <div class="aff-top">
+              <div class="aff-hero">
+                <h1>Share TAOT. <span>Earn 10%.</span></h1>
+                <p>Earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.</p>
+              </div>
+              <div class="aff-card">
+                <h2>Join or sign in</h2>
+                <form data-form="email" class="aff-form">
+                  <p>We'll email you a code. There's no password to remember.</p>
+                  <label>Email<input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"></label>
+                  <button class="button primary" type="submit">Email me a code</button>
+                  <p class="aff-msg" role="alert" hidden></p>
+                </form>
+                <form data-form="code" class="aff-form" hidden>
+                  <p>We sent a 6-digit code to <b class="notranslate" data-email></b>. It works for 10 minutes.</p>
+                  <label>Code<input name="code" class="aff-code" inputmode="numeric" autocomplete="one-time-code" required pattern="\s*[0-9]{3}\s?[0-9]{3}\s*" title="The 6 digits from the email" maxlength="9"></label>
+                  <button class="button primary" type="submit">Sign in</button>
+                  <button class="aff-link" type="button" data-act="restart">Use a different email</button>
+                  <p class="aff-msg" role="alert" hidden></p>
+                </form>
+              </div>
+            </div>
+            <h2>How it works</h2>
+            <ol class="aff-steps">
+              <li><b>Share TAOT</b><p>Tell people you know about TAOT and send them your link.</p></li>
+              <li><b>Get their receipt</b><p>They buy on Coinbase or anywhere else, then send you a screenshot. That's all they do.</p></li>
+              <li><b>Claim it</b><p>Upload the receipt. We find the purchase on the blockchain and lock it to you.</p></li>
+            </ol>
+          </div>
+
+          <!-- The affiliate's own pages, drawn by affiliate.js -->
+          <div data-view="app" hidden></div>
+
+          <div class="aff-lower" data-shared>
+            <div class="aff-card" data-board></div>
+            <details class="aff-card aff-rules" id="rules">
+              <summary><h2>Program rules</h2></summary>
+              <dl>
+                <dt>What you earn</dt><dd>10% of the dollar value of each buyer's first TAOT purchase, priced at the time they bought. Later purchases don't count.</dd>
+                <dt>What counts</dt><dd>A purchase of TAOT on Base, made after you joined, by someone you referred. Your own purchases don't count.</dd>
+                <dt>One claim per purchase</dt><dd>The first valid claim locks a purchase and that buyer to one affiliate. If two people claim it, the team compares their receipts and decides.</dd>
+                <dt>Review</dt><dd>The TAOT team checks every claim. They may ask you for more proof, and can turn down claims that look false.</dd>
+                <dt>When you're paid</dt><dd>14 days after the purchase, if the claim is approved and the buyer hasn't sold. The team sends it to the wallet you saved, so keep it correct.</dd>
+                <dt>Be honest</dt><dd>Tell people you earn a commission. Never promise profits or say TAOT's price will go up. Never claim a purchase by someone you didn't refer.</dd>
+                <dt>Privacy</dt><dd>Ask your buyer before you share their receipt, and crop out personal details. Only the TAOT team can open it. Your leaderboard name is public, and purchases are public on the blockchain.</dd>
+              </dl>
+            </details>
+          </div>
+        </section>
+
+        <section class="community" id="community" aria-labelledby="community-title">
+          <div class="section-heading compact">
+            <p class="eyebrow">Official channels</p>
+            <h2 id="community-title">TAOT Social Media</h2>
+          </div>
+          <div class="social-grid" aria-label="Social media links">
+            <a class="social-link" href="https://x.com/buytaot" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="x">X</span><span>X</span></a>
+            <a class="social-link" href="https://linktr.ee/TAOT.USA" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="linktree">Linktree</span><span>Linktree</span></a>
+            <a class="social-link" href="https://instagram.com/theamericaonlytoken" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="instagram">Instagram</span><span>Instagram</span></a>
+            <a class="social-link" href="https://www.youtube.com/@TheAmericaOnlyToken" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="youtube">YouTube</span><span>YouTube</span></a>
+            <a class="social-link" href="https://facebook.com/buytaot" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="facebook">Facebook</span><span>Facebook</span></a>
+            <a class="social-link" href="https://t.me/BUYTAOT" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="telegram">Telegram</span><span>Telegram</span></a>
+            <a class="social-link" href="https://taotnow.com" target="_blank" rel="noreferrer"><span class="social-icon" data-brand-icon="zoom">Zoom</span><span>Zoom</span></a>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>Copyright 2026 - The America Only Token</span>
+        </footer>
+        <p class="site-disclaimer">Disclaimer: TAOT is a community digital asset and may be volatile. This website is for informational purposes only and does not provide financial, investment, legal, or tax advice. No returns, outcomes, or future availability are guaranteed. Always do your own research and verify contract addresses before transacting.</p>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+    <script type="module" src="/affiliate.js"></script>
+  </body>
+</html>
