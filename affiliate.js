@@ -130,11 +130,11 @@ async function showMember() {
 }
 
 function statusOf(c) {
-  if (c.status === "pending") return ["In review", "wait", "The team is checking your receipt."];
+  if (c.status === "pending") return ["In review", "wait", "The team is checking your receipt. You're paid if they approve it and the buyer hasn't sold."];
   if (c.status === "blocked") return ["Claimed by someone else", "bad", "Another affiliate already claimed this purchase or this buyer. The team will compare receipts."];
   if (c.status === "rejected") return ["Not approved", "bad", esc(c.note)];
   if (c.status === "paid") return ["Paid", "good", "Sent to your TAOT wallet."];
-  return c.payableAt > Date.now() ? ["Approved", "good", `Payable from ${day(c.payableAt)} if the buyer hasn't sold.`] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
+  return c.payableAt > Date.now() ? ["Approved", "good", "The team will send the coins to your wallet if the buyer hasn't sold."] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
 }
 /** Everything this affiliate earns: their own referrals, and sales by their two levels. */
 const earnings = (status) => add([...me.claims, ...me.team.sales].filter((c) => c.status === status));
@@ -156,12 +156,19 @@ function drawTeam() {
   }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. You earn when a buyer referred by your Level 1 or Level 2 is claimed.</p>`;
 }
 
+/** When a referral pays out: the end of the hold, to the minute. Paid claims say so in their status instead. */
+function payout(c) {
+  if (c.status === "paid") return "";
+  const at = new Date(c.payableAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return c.payableAt > Date.now() ? ` · Will be paid out on <b>${at}</b>` : ` · Payout was due on <b>${at}</b>`;
+}
+
 function drawTotals() {
   $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${taot(earnings(s))}</dd></div>`).join("");
   $("[data-claims]").innerHTML = me.claims.length ? `<ul class="aff-claims">${me.claims.map((c) => {
     const [label, tone, detail] = statusOf(c);
     return `<li><b class="notranslate">${esc(c.buyerName)}</b><span class="st ${tone}">${label}</span>
-      <p>${taot(c.amount)} ${c.usd == null ? "" : ` (${usd(c.usd)})`} · ${day(c.boughtAt)}${["blocked", "rejected"].includes(c.status) ? "" : ` · You earn <b>${taot(c.coins)}</b>`}</p>
+      <p>${taot(c.amount)} ${c.usd == null ? "" : ` (${usd(c.usd)})`} ${["blocked", "rejected"].includes(c.status) ? ` · ${day(c.boughtAt)}` : ` · You earn <b>${taot(c.coins)}</b>${payout(c)}`}</p>
       <p>${detail} <a href="https://basescan.org/tx/${c.paidTx || c.tx}" target="_blank" rel="noreferrer">${c.paidTx ? "See payment" : "See purchase"}</a></p></li>`;
   }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. Claim your first referral when a buyer sends you a receipt.</p>`;
   const n = new Set(me.claims.filter((c) => c.status === "approved" || c.status === "paid").map((c) => c.buyer)).size; // buyers, not purchases
@@ -198,7 +205,7 @@ function drawDashboard() {
           <button class="button primary" type="submit">Find and claim purchase</button><p class="aff-msg" role="alert" hidden></p>
         </form></section>
       <section class="aff-card"><h2>Your referrals</h2><div data-claims></div></section>
-      <section class="aff-card"><h2>Coins from your team</h2><div data-sales></div></section>
+      <section class="aff-card"><h2>Tokens from your team sales</h2><div data-sales></div></section>
     </div><div class="aff-stack">
       <section class="aff-card"><h2>Milestones</h2><div data-miles></div></section>
       <section class="aff-card" data-wallet><h2>Your TAOT wallet</h2><p class="aff-mono notranslate">${esc(a.wallet)}</p><button class="aff-link" type="button" data-act="edit">Edit wallet or name</button></section>
