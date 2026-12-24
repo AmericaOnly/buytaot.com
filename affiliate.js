@@ -171,8 +171,8 @@ function drawTotals() {
 }
 
 const FIND = {
-  receipt: `<div class="aff-pair"><label>TAOT amount<input name="amount" required inputmode="decimal" placeholder="1,060.72" autocomplete="off"><small>The number of TAOT, not dollars.</small></label>
-    <label>Date and time<input name="time" type="datetime-local" required><small>In your time zone. Within 20 minutes is fine.</small></label></div>`,
+  receipt: `<div class="aff-pair"><label>TAOT amount<small>The number of TAOT, not dollars.</small><input name="amount" required inputmode="decimal" autocomplete="off"></label>
+    <label>Date and time<small>In your time zone. Within 20 minutes is fine.</small><input name="time" type="datetime-local" required></label></div>`,
   transaction: `<label>Transaction link<input name="tx" required placeholder="https://basescan.org/tx/0x…" autocomplete="off"></label>`,
   wallet: `<label>Buyer's wallet<input name="wallet" required placeholder="0x…" autocomplete="off" spellcheck="false"><small>The wallet that received the TAOT.</small></label>`,
 };
