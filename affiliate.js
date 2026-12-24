@@ -180,9 +180,24 @@ function drawTotals() {
     <ol class="aff-miles">${MILESTONES.map(([count, name]) => `<li class="${n >= count ? "on" : ""}"><b>${count}</b>${name}${n >= count ? " ✓" : ""}</li>`).join("")}</ol>`;
 }
 
+// A receipt shows the time where the buyer was, which may not be the affiliate's own time zone.
+const MY_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const ZONES = [["America/New_York", "Eastern"], ["America/Chicago", "Central"], ["America/Denver", "Mountain"], ["America/Phoenix", "Arizona"], ["America/Los_Angeles", "Pacific"], ["America/Anchorage", "Alaska"], ["Pacific/Honolulu", "Hawaii"]];
+const myZoneName = ZONES.find(([z]) => z === MY_ZONE)?.[1] || MY_ZONE.split("/").pop().replace(/_/g, " ");
+/** The exact moment (ms) of a date and time box value like "2026-12-24T13:05", read as a time in that zone. */
+function momentIn(value, zone) {
+  const wall = Date.parse(`${value.slice(0, 16)}:00Z`);
+  const offset = (ms) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(ms).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+  };
+  return wall - offset(wall - offset(wall));
+}
+
 const FIND = {
   receipt: `<div class="aff-pair"><label>TAOT amount<small>The number of TAOT, not dollars.</small><input name="amount" required inputmode="decimal" autocomplete="off"></label>
-    <label>Date and time<small>In your time zone. Within 20 minutes is fine.</small><input name="time" type="datetime-local" required></label></div>`,
+    <label>Date and time<small>As shown on the receipt. Within 20 minutes is fine.</small><input name="time" type="datetime-local" required></label></div>
+    <label>Buyer's time zone<small>Receipts show the time where the buyer was. If they aren't in your time zone, pick theirs.</small><select name="zone"><option value="${esc(MY_ZONE)}">Same as mine (${esc(myZoneName)})</option>${ZONES.filter(([z]) => z !== MY_ZONE).map(([z, t]) => `<option value="${z}">${t}</option>`).join("")}</select></label>`,
   transaction: `<label>Transaction link<input name="tx" required placeholder="https://basescan.org/tx/0x…" autocomplete="off"></label>`,
   wallet: `<label>Buyer's wallet<input name="wallet" required placeholder="0x…" autocomplete="off" spellcheck="false"><small>The wallet that received the TAOT.</small></label>`,
 };
@@ -223,7 +238,7 @@ function drawDashboard() {
     const by = f.get("by");
     const c = await api("claims", {
       by, buyerName: f.get("buyerName"), amount: f.get("amount"), tx: f.get("tx"), wallet: f.get("wallet"),
-      at: by === "receipt" ? new Date(f.get("time")).getTime() : undefined, receipt: await prepareReceipt(f.get("receipt")),
+      at: by === "receipt" ? momentIn(f.get("time"), f.get("zone")) : undefined, receipt: await prepareReceipt(f.get("receipt")),
     });
     form.reset();
     $("[data-find]").innerHTML = FIND.receipt;
