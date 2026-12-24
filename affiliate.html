@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Share TAOT and earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.">
+    <meta name="description" content="Share TAOT and earn 10% of the coins in each buyer's first purchase, plus coins from the affiliates you sign up. Track it all in your own dashboard.">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="The America Only Token">
     <meta property="og:title" content="TAOT Affiliate Program | The America Only Token">
-    <meta property="og:description" content="Share TAOT and earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.">
+    <meta property="og:description" content="Share TAOT and earn 10% of the coins in each buyer's first purchase, plus coins from the affiliates you sign up. Track it all in your own dashboard.">
     <meta property="og:url" content="https://buytaot.com/affiliate">
     <meta property="og:image" content="https://buytaot.com/social-card.png">
     <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
     <meta property="og:image:alt" content="TAOT logo with The America Only Token social preview">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TAOT Affiliate Program | The America Only Token">
-    <meta name="twitter:description" content="Share TAOT and earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.">
+    <meta name="twitter:description" content="Share TAOT and earn 10% of the coins in each buyer's first purchase, plus coins from the affiliates you sign up. Track it all in your own dashboard.">
     <meta name="twitter:image" content="https://buytaot.com/social-card.png">
     <meta name="twitter:image:alt" content="TAOT logo with The America Only Token social preview">
     <title>TAOT Affiliate Program | The America Only Token</title>
@@ -77,10 +77,11 @@
             <div class="aff-top">
               <div class="aff-hero">
                 <h1>Share TAOT. <span>Earn 10%.</span></h1>
-                <p>Earn 10% of the first purchase each person you refer makes. Track every referral and payment in your own dashboard.</p>
+                <p>Earn 10% of the coins in each buyer's first purchase, paid in TAOT. Sign up other affiliates and earn when their buyers buy, too.</p>
               </div>
               <div class="aff-card">
                 <h2>Join or sign in</h2>
+                <p class="aff-invited" data-inviter hidden></p>
                 <form data-form="email" class="aff-form">
                   <p>We'll email you a code. There's no password to remember.</p>
                   <label>Email<input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"></label>
@@ -98,10 +99,18 @@
             </div>
             <h2>How it works</h2>
             <ol class="aff-steps">
-              <li><b>Share TAOT</b><p>Tell people you know about TAOT and send them your link.</p></li>
+              <li><b>Share TAOT</b><p>Tell people you know about TAOT and send them your buyer link.</p></li>
               <li><b>Get their receipt</b><p>They buy on Coinbase or anywhere else, then send you a screenshot. That's all they do.</p></li>
               <li><b>Claim it</b><p>Upload the receipt. We find the purchase on the blockchain and lock it to you.</p></li>
             </ol>
+            <h2 class="aff-gap">Who earns what</h2>
+            <p>Every share is a percentage of the TAOT coins bought. TAOT pays it separately, so buyers keep every coin they buy.</p>
+            <ul class="aff-rates">
+              <li><b>10%</b><h3>Your own referrals</h3><p>Someone you refer makes their first purchase.</p></li>
+              <li><b>2% + bonus</b><h3>Your Level 1</h3><p>A buyer is referred by an affiliate you signed up. You also get a matching bonus: 2% of the coins that affiliate earns on that sale.</p></li>
+              <li><b>1%</b><h3>Your Level 2</h3><p>A buyer is referred by an affiliate your Level 1 signed up.</p></li>
+            </ul>
+            <p class="aff-eg"><b>Example:</b> a buyer's first purchase is 10,000 TAOT. The affiliate who referred them earns 1,000 TAOT. The person who signed up that affiliate earns 200, plus a 20 TAOT matching bonus. The next person up earns 100.</p>
           </div>
 
           <!-- The affiliate's own pages, drawn by affiliate.js -->
@@ -112,13 +121,15 @@
             <details class="aff-card aff-rules" id="rules">
               <summary><h2>Program rules</h2></summary>
               <dl>
-                <dt>What you earn</dt><dd>10% of the dollar value of each buyer's first TAOT purchase, priced at the time they bought. Later purchases don't count.</dd>
-                <dt>What counts</dt><dd>A purchase of TAOT on Base, made after you joined, by someone you referred. Your own purchases don't count.</dd>
+                <dt>What you earn</dt><dd>TAOT equal to 10% of the coins in each buyer's first purchase. Later purchases don't count.</dd>
+                <dt>What you earn from your team</dt><dd>When a claim by someone you signed up (Level 1) is approved, you earn 2% of the coins bought, plus a matching bonus of 2% of what they earn on that claim. When it's by someone your Level 1 signed up (Level 2), you earn 1%. It stops there. You earn only when a buyer buys, never for signing people up.</dd>
+                <dt>Who signed you up</dt><dd>It's set when you join and you can't change it. If it's wrong, ask the TAOT team. A correction only affects claims sent in after it.</dd>
+                <dt>What counts</dt><dd>A purchase of TAOT on Base, made after you joined, by someone you referred. You never earn from your own purchases, at any level.</dd>
                 <dt>One claim per purchase</dt><dd>The first valid claim locks a purchase and that buyer to one affiliate. If two people claim it, the team compares their receipts and decides.</dd>
                 <dt>Review</dt><dd>The TAOT team checks every claim. They may ask you for more proof, and can turn down claims that look false.</dd>
-                <dt>When you're paid</dt><dd>14 days after the purchase, if the claim is approved and the buyer hasn't sold. The team sends it to the wallet you saved, so keep it correct.</dd>
-                <dt>Be honest</dt><dd>Tell people you earn a commission. Never promise profits or say TAOT's price will go up. Never claim a purchase by someone you didn't refer.</dd>
-                <dt>Privacy</dt><dd>Ask your buyer before you share their receipt, and crop out personal details. Only the TAOT team can open it. Your leaderboard name is public, and purchases are public on the blockchain.</dd>
+                <dt>When you're paid</dt><dd>7 days after the purchase, if the claim is approved and the buyer hasn't sold. The team sends the coins to the wallet you saved, so keep it correct. Shares from your team follow the same rule.</dd>
+                <dt>Be honest</dt><dd>Tell people you earn a commission. Never promise profits or income, or say TAOT's price will go up. Never claim a purchase by someone you didn't refer.</dd>
+                <dt>Privacy</dt><dd>Ask your buyer before you share their receipt, and crop out personal details. Only the TAOT team can open it. Your leaderboard name is public. Affiliates up to two levels above you also see when you joined, your number of referrals, and the size and date of purchases they earn from. They never see your email, wallet or buyers' names. All purchases are public on the blockchain.</dd>
               </dl>
             </details>
           </div>

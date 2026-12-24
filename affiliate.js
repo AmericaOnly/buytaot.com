@@ -6,12 +6,13 @@ const API = `${import.meta.env.DEV ? `http://${location.hostname}:4747` : giveaw
 const TAOT = "0x7f2f00e54dcaa8b248bdfd75da2ae859d4d8ff3e";
 const COINBASE = `https://www.coinbase.com/price/taot-base-${TAOT}`;
 const MILESTONES = [[5, "Bronze"], [10, "Silver"], [25, "Gold"]];
-const KEY = "taot-affiliate";
+const KEY = "taot-affiliate", INVITE = "taot-affiliate-invite";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const usd = (n) => (n == null ? "Pricing…" : n.toLocaleString("en-US", { style: "currency", currency: "USD" }));
+const usd = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const taot = (n) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} TAOT`;
+const add = (list) => Math.round(list.reduce((n, x) => n + x.coins, 0) * 1e4) / 1e4;
 const day = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const app = $('[data-view="app"]');
@@ -22,6 +23,14 @@ let token = store?.getItem(KEY) || null;
 function setToken(value) {
   token = value;
   try { value ? store?.setItem(KEY, value) : store?.removeItem(KEY); } catch {}
+}
+
+// The affiliate who invited this visitor to join. Kept until they finish signing up.
+let inviter = null;
+try { inviter = JSON.parse(store?.getItem(INVITE) || "null"); } catch {}
+function setInviter(value) {
+  inviter = value;
+  try { value ? store?.setItem(INVITE, JSON.stringify(value)) : store?.removeItem(INVITE); } catch {}
 }
 
 async function api(path, body) {
@@ -101,7 +110,7 @@ function show(html) {
 
 const profileFields = (a) => `
   <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Jane D." autocomplete="off"><small>Everyone can see this name.</small></label>
-  <label>Your TAOT wallet<input name="wallet" required pattern="\\s*0x[0-9a-fA-F]{40}\\s*" title="0x and 40 more characters" value="${esc(a?.wallet)}" placeholder="0x…" autocomplete="off" spellcheck="false"><small>Your address on Base. We pay your commission here, so check every character.</small></label>`;
+  <label>Your TAOT wallet<input name="wallet" required pattern="\\s*0x[0-9a-fA-F]{40}\\s*" title="0x and 40 more characters" value="${esc(a?.wallet)}" placeholder="0x…" autocomplete="off" spellcheck="false"><small>Your address on Base. We send your coins here, so check every character.</small></label>`;
 
 let me = null;
 async function showMember() {
@@ -111,12 +120,13 @@ async function showMember() {
     return;
   }
   if (me.affiliate) return drawDashboard();
-  show(`<div class="aff-narrow"><h1 class="aff-title">One last step</h1><div class="aff-card"><h2>Where should we send your commission?</h2>
+  show(`<div class="aff-narrow"><h1 class="aff-title">One last step</h1><div class="aff-card"><h2>Where should we send your coins?</h2>
     <form class="aff-form" data-form="join">${profileFields(null)}
+      <label>Who invited you? (optional)<input name="invitedBy" maxlength="120" value="${esc(inviter?.code)}" placeholder="Their invite code or link" autocomplete="off" spellcheck="false"><small>${inviter ? `This is <span class="notranslate">${esc(inviter.name)}</span>'s code. ` : ""}They earn coins when your buyers buy, on top of your 10%. They'll see your leaderboard name, how many referrals you make and what they earn from them. You can't change this later.</small></label>
       <label class="aff-check"><input type="checkbox" name="agree" required><span>I agree to the <a href="#rules" data-act="rules">program rules</a>. I'll tell people I earn a commission, and I won't promise that TAOT's price will go up.</span></label>
       <button class="button primary" type="submit">Become an affiliate</button><p class="aff-msg" role="alert" hidden></p></form></div>
     <button class="aff-link" type="button" data-act="signout">Sign out</button></div>`);
-  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), wallet: f.get("wallet"), agree: f.get("agree") === "on" }); drawDashboard(); });
+  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: f.get("invitedBy") }); setInviter(null); drawDashboard(); });
 }
 
 function statusOf(c) {
@@ -124,16 +134,34 @@ function statusOf(c) {
   if (c.status === "blocked") return ["Claimed by someone else", "bad", "Another affiliate claimed it first. The team will compare both receipts."];
   if (c.status === "rejected") return ["Not approved", "bad", esc(c.note)];
   if (c.status === "paid") return ["Paid", "good", "Sent to your TAOT wallet."];
-  return c.payableAt > Date.now() ? ["Approved", "good", `Payable from ${day(c.payableAt)} if the buyer hasn't sold.`] : ["Ready to pay", "gold", "The team will send it to your wallet."];
+  return c.payableAt > Date.now() ? ["Approved", "good", `Payable from ${day(c.payableAt)} if the buyer hasn't sold.`] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
 }
-const sum = (status) => me.claims.filter((c) => c.status === status).reduce((n, c) => n + (c.commission || 0), 0);
+/** Everything this affiliate earns: their own referrals, and sales by their two levels. */
+const earnings = (status) => add([...me.claims, ...me.team.sales].filter((c) => c.status === status));
+
+const LEVELS = {
+  1: ["Level 1", "People you signed up", "You earn 2% of the coins their buyers buy, plus a matching bonus of 2% of what they earn on each sale.", "Nobody yet. Share your affiliate invite link to sign someone up."],
+  2: ["Level 2", "People your Level 1 signed up", "You earn 1% of the coins their buyers buy.", "Nobody yet. They appear here when your Level 1 signs people up."],
+};
+function drawTeam() {
+  $("[data-team]").innerHTML = [1, 2].map((n) => {
+    const [title, who, rate, empty] = LEVELS[n], people = [...me.team[`level${n}`]].sort((x, y) => y.coins - x.coins || y.joinedAt - x.joinedAt);
+    return `<div class="aff-level"><h3>${title} <span>${people.length} ${people.length === 1 ? "person" : "people"}</span></h3><p><b>${who}.</b> ${rate}</p>
+      ${people.length ? `<ul tabindex="0" aria-label="${title}">${people.map((p) => `<li><div><b class="notranslate">${esc(p.name)}</b><small>${n === 2 ? `Signed up by <span class="notranslate">${esc(p.via)}</span>` : `Signed up ${p.signedUp} ${p.signedUp === 1 ? "person" : "people"}`} · ${p.referrals} approved ${p.referrals === 1 ? "referral" : "referrals"} · Joined ${day(p.joinedAt)}</small></div><div class="earn"><b>${taot(p.coins)}</b><small>for you</small></div></li>`).join("")}</ul>` : `<p class="aff-empty">${empty}</p>`}</div>`;
+  }).join("");
+  $("[data-sales]").innerHTML = me.team.sales.length ? `<ul class="aff-claims">${me.team.sales.map((c) => {
+    const [label, tone] = statusOf(c), k = c.kinds;
+    const parts = [k.level1 != null && `${taot(k.level1)} (2%)`, k.match != null && `${taot(k.match)} matching bonus`, k.level2 != null && `${taot(k.level2)} (1%)`].filter(Boolean).join(" + ");
+    return `<li><b><span class="notranslate">${esc(c.from)}</span> · Level ${c.level}</b><span class="st ${tone}">${label}</span><p>Their buyer bought ${taot(c.bought)} on ${day(c.boughtAt)}. You earn <b>${taot(c.coins)}</b>: ${parts}.${c.paidTx ? ` <a href="https://basescan.org/tx/${c.paidTx}" target="_blank" rel="noreferrer">See payment</a>` : ""}</p></li>`;
+  }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. You earn when a buyer referred by your Level 1 or Level 2 is claimed.</p>`;
+}
 
 function drawTotals() {
-  $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${usd(sum(s))}</dd></div>`).join("");
+  $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${taot(earnings(s))}</dd></div>`).join("");
   $("[data-claims]").innerHTML = me.claims.length ? `<ul class="aff-claims">${me.claims.map((c) => {
     const [label, tone, detail] = statusOf(c);
     return `<li><b class="notranslate">${esc(c.buyerName)}</b><span class="st ${tone}">${label}</span>
-      <p>${taot(c.amount)} · ${usd(c.usd)} · ${day(c.boughtAt)}${["blocked", "rejected"].includes(c.status) ? "" : ` · You earn <b>${usd(c.commission)}</b>`}</p>
+      <p>${taot(c.amount)} ${c.usd == null ? "" : ` (${usd(c.usd)})`} · ${day(c.boughtAt)}${["blocked", "rejected"].includes(c.status) ? "" : ` · You earn <b>${taot(c.coins)}</b>`}</p>
       <p>${detail} <a href="https://basescan.org/tx/${c.paidTx || c.tx}" target="_blank" rel="noreferrer">${c.paidTx ? "See payment" : "See purchase"}</a></p></li>`;
   }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. Claim your first referral when a buyer sends you a receipt.</p>`;
   const n = me.claims.filter((c) => c.status === "approved" || c.status === "paid").length;
@@ -150,9 +178,16 @@ const FIND = {
 };
 
 function drawDashboard() {
-  const a = me.affiliate, link = `${location.origin}/affiliate?ref=${a.code}`;
+  const a = me.affiliate, page = `${location.origin}/affiliate`;
+  const linkCard = (kind, title, text, url, label) => `<section class="aff-card aff-linkcard ${kind}"><h2>${title}</h2><p>${text}</p><span class="aff-mono notranslate" data-link>${esc(url)}</span><button class="button" type="button" data-act="copy" data-label="${label}">${label}</button></section>`;
   show(`<div class="aff-head"><h1 class="aff-title">Hi, <span class="notranslate">${esc(a.name)}</span></h1><button class="aff-link" type="button" data-act="signout">Sign out</button></div>
+    ${a.sponsor ? `<p class="aff-by">Signed up by <b class="notranslate">${esc(a.sponsor)}</b></p>` : ""}
     <dl class="aff-totals" data-totals></dl>
+    <div class="aff-links">
+      ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins in their first purchase.", `${page}?ref=${a.code}`, "Copy buyer link")}
+      ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They join your Level 1, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}
+    </div>
+    <section class="aff-card aff-team"><h2>Your team</h2><div class="aff-levels" data-team></div></section>
     <div class="aff-dash"><div class="aff-stack">
       <section class="aff-card"><h2>Claim a referral</h2><p>Your buyer sends you their receipt. You do the rest here.</p>
         <form class="aff-form" data-form="claim">
@@ -163,12 +198,13 @@ function drawDashboard() {
           <button class="button primary" type="submit">Find and claim purchase</button><p class="aff-msg" role="alert" hidden></p>
         </form></section>
       <section class="aff-card"><h2>Your referrals</h2><div data-claims></div></section>
+      <section class="aff-card"><h2>Coins from your team</h2><div data-sales></div></section>
     </div><div class="aff-stack">
-      <section class="aff-card"><h2>Your link</h2><p>It shows people how to buy and says you earn a commission.</p><div class="aff-share"><span class="aff-mono notranslate" data-link>${esc(link)}</span><button class="button ghost" type="button" data-act="copy">Copy link</button></div></section>
       <section class="aff-card"><h2>Milestones</h2><div data-miles></div></section>
       <section class="aff-card" data-wallet><h2>Your TAOT wallet</h2><p class="aff-mono notranslate">${esc(a.wallet)}</p><button class="aff-link" type="button" data-act="edit">Edit wallet or name</button></section>
     </div></div>`);
   drawTotals();
+  drawTeam();
   const form = $('[data-form="claim"]');
   form.addEventListener("change", (e) => { if (e.target.name === "by") $("[data-find]").innerHTML = FIND[e.target.value]; });
   onSubmit(form, "Checking the blockchain…", async (f, msg) => {
@@ -182,7 +218,7 @@ function drawDashboard() {
     msg.className = c.status === "blocked" ? "aff-msg" : "aff-msg good";
     msg.textContent = c.status === "blocked"
       ? "Another affiliate already claimed this purchase, so it isn't yours yet. The team has your receipt and will compare both."
-      : `Purchase found and locked to you: ${taot(c.amount)} bought by ${short(c.buyer)}. ${c.commission == null ? "We're working out its dollar value." : `If the team approves it, you earn ${usd(c.commission)}.`}`;
+      : `Purchase found and locked to you: ${taot(c.amount)} bought by ${short(c.buyer)}. If the team approves it, you earn ${taot(c.coins)}.`;
     msg.hidden = false;
     me.claims.unshift(c);
     drawTotals();
@@ -206,8 +242,9 @@ app.addEventListener("click", async (e) => {
   if (act === "signout") { api("signout", {}).catch(() => {}); setToken(null); showLanding(); }
   if (act === "cancel") drawDashboard();
   if (act === "copy") {
-    try { await navigator.clipboard.writeText($("[data-link]").textContent); button.textContent = "Copied"; setTimeout(() => { button.textContent = "Copy link"; }, 2000); }
-    catch { getSelection().selectAllChildren($("[data-link]")); }
+    const link = $("[data-link]", button.parentElement);
+    try { await navigator.clipboard.writeText(link.textContent); button.textContent = "Copied"; setTimeout(() => { button.textContent = button.dataset.label; }, 2000); }
+    catch { getSelection().selectAllChildren(link); }
   }
   if (act === "edit") {
     $("[data-wallet]").innerHTML = `<h2>Your TAOT wallet</h2><form class="aff-form" data-form="edit">${profileFields(me.affiliate)}<button class="button primary" type="submit">Save changes</button><p class="aff-msg" role="alert" hidden></p><button class="aff-link" type="button" data-act="cancel">Cancel</button></form>`;
@@ -215,7 +252,7 @@ app.addEventListener("click", async (e) => {
   }
 });
 
-/** Where an affiliate's link leads: how to buy, and who earns from it. */
+/** Where a buyer link leads: how to buy, and who earns from it. */
 async function showInvite(code) {
   const name = await api(`invite/${code}`).then((r) => r.name, () => null);
   const who = name ? `<span class="notranslate">${esc(name)}</span>` : "the person who invited you";
@@ -224,11 +261,29 @@ async function showInvite(code) {
     <a class="button primary" href="${COINBASE}" target="_blank" rel="noreferrer">See TAOT on Coinbase</a>
     <div class="aff-card"><h2>After you buy</h2><p>Send ${who} a screenshot of your receipt. You don't need an account here.</p></div>
     <div class="aff-card"><h2>Check the token address before you buy</h2><p class="aff-mono notranslate">${TAOT}</p></div>
-    <p>${name ? who : "The person who invited you"} may earn 10% of your first purchase. It doesn't change the price you pay. TAOT can lose value, so only spend what you can afford to lose.</p>
-    <a href="/affiliate">Become an affiliate yourself</a></div>`);
+    <p>${name ? who : "The person who invited you"} may earn TAOT equal to 10% of the coins in your first purchase. Affiliates above them may earn up to 3.2% more. TAOT pays this separately, so you keep every coin you buy. TAOT can lose value, so only spend what you can afford to lose.</p>
+    <a href="/affiliate${name ? `?join=${code}` : ""}">Become an affiliate yourself</a></div>`);
   $("[data-shared]").hidden = true;
 }
 
-const ref = new URLSearchParams(location.search).get("ref");
-if (ref && /^[a-z0-9]{4,20}$/.test(ref)) showInvite(ref);
-else { loadBoard(); if (token) showMember(); }
+/** An affiliate invite link: the normal sign-up page, with a note about who sent the visitor. */
+async function noteInviter(code) {
+  const name = await api(`invite/${code}`).then((r) => r.name, () => null);
+  if (name) setInviter({ code, name });
+}
+function drawInviter() {
+  const el = $("[data-inviter]");
+  el.hidden = !inviter;
+  if (inviter) el.innerHTML = `<b class="notranslate">${esc(inviter.name)}</b> invited you to become a TAOT affiliate. Enter your email to join.`;
+}
+
+const params = new URLSearchParams(location.search), code = (key) => /^[a-z0-9]{4,20}$/.exec(params.get(key) || "")?.[0];
+if (code("ref")) showInvite(code("ref"));
+else {
+  loadBoard();
+  (async () => {
+    if (code("join")) await noteInviter(code("join"));
+    drawInviter();
+    if (token) showMember();
+  })();
+}
