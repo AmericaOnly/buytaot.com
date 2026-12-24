@@ -14,6 +14,7 @@ const usd = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD
 const taot = (n) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} TAOT`;
 const add = (list) => Math.round(list.reduce((n, x) => n + x.coins, 0) * 1e4) / 1e4;
 const day = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const phoneText = (p) => String(p ?? "").replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const app = $('[data-view="app"]');
 
@@ -108,8 +109,10 @@ function show(html) {
   app.hidden = false;
 }
 
+const phoneField = (a) => `
+  <label>Phone number<input name="phone" type="tel" required maxlength="30" value="${esc(phoneText(a?.phone))}" autocomplete="tel"><small>Include the area code. Only the TAOT team can see it, and we'll use it to contact you about the affiliate program.</small></label>`;
 const profileFields = (a) => `
-  <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Jane D." autocomplete="off"><small>Everyone can see this name.</small></label>
+  <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Jane D." autocomplete="off"><small>Everyone can see this name.</small></label>${phoneField(a)}
   <label>Your TAOT wallet<input name="wallet" required pattern="\\s*0x[0-9a-fA-F]{40}\\s*" title="0x and 40 more characters" value="${esc(a?.wallet)}" placeholder="0x…" autocomplete="off" spellcheck="false"><small>Your address on Base. We send your coins here, so check every character.</small></label>`;
 
 let me = null;
@@ -120,13 +123,13 @@ async function showMember() {
     return;
   }
   if (me.affiliate) return drawDashboard();
-  show(`<div class="aff-narrow"><h1 class="aff-title">One last step</h1><div class="aff-card"><h2>Where should we send your coins?</h2>
+  show(`<div class="aff-narrow"><h1 class="aff-title">One last step</h1><div class="aff-card"><h2>Your details</h2>
     <form class="aff-form" data-form="join">${profileFields(null)}
       <label>Who invited you? (optional)<input name="invitedBy" maxlength="120" value="${esc(inviter?.code)}" placeholder="Their invite code or link" autocomplete="off" spellcheck="false"><small>${inviter ? `This is <span class="notranslate">${esc(inviter.name)}</span>'s code. ` : ""}They earn coins when your buyers buy, on top of your 10%. They'll see your leaderboard name, how many referrals you make and what they earn from them. You can't change this later.</small></label>
       <label class="aff-check"><input type="checkbox" name="agree" required><span>I agree to the <a href="#rules" data-act="rules">program rules</a>. I'll tell people I earn a commission, and I won't promise that TAOT's price will go up.</span></label>
       <button class="button primary" type="submit">Become an affiliate</button><p class="aff-msg" role="alert" hidden></p></form></div>
     <button class="aff-link" type="button" data-act="signout">Sign out</button></div>`);
-  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: f.get("invitedBy") }); setInviter(null); drawDashboard(); });
+  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: f.get("invitedBy") }); setInviter(null); drawDashboard(); });
 }
 
 function statusOf(c) {
@@ -189,6 +192,7 @@ function drawDashboard() {
   const linkCard = (kind, title, text, url, label) => `<section class="aff-card aff-linkcard ${kind}"><h2>${title}</h2><p>${text}</p><span class="aff-mono notranslate" data-link>${esc(url)}</span><button class="button" type="button" data-act="copy" data-label="${label}">${label}</button></section>`;
   show(`<div class="aff-head"><h1 class="aff-title">Hi, <span class="notranslate">${esc(a.name)}</span></h1><button class="aff-link" type="button" data-act="signout">Sign out</button></div>
     ${a.sponsor ? `<p class="aff-by">Signed up by <b class="notranslate">${esc(a.sponsor)}</b></p>` : ""}
+    ${a.phone ? "" : `<section class="aff-card aff-addphone"><h2>Add your phone number</h2><p>We now ask every affiliate for one, so the team can reach you.</p><form class="aff-form" data-form="phone">${phoneField(null)}<button class="button primary" type="submit">Save phone number</button><p class="aff-msg" role="alert" hidden></p></form></section>`}
     <dl class="aff-totals" data-totals></dl>
     <div class="aff-links">
       ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins every time they buy.", `${page}?ref=${a.code}`, "Copy buyer link")}
@@ -208,10 +212,11 @@ function drawDashboard() {
       <section class="aff-card"><h2>Tokens from your team sales</h2><div data-sales></div></section>
     </div><div class="aff-stack">
       <section class="aff-card"><h2>Milestones</h2><div data-miles></div></section>
-      <section class="aff-card" data-wallet><h2>Your TAOT wallet</h2><p class="aff-mono notranslate">${esc(a.wallet)}</p><button class="aff-link" type="button" data-act="edit">Edit wallet or name</button></section>
+      <section class="aff-card" data-wallet><h2>Your details</h2><p>TAOT wallet</p><p class="aff-mono notranslate">${esc(a.wallet)}</p>${a.phone ? `<p>Phone: <span class="notranslate">${esc(phoneText(a.phone))}</span></p>` : ""}<button class="aff-link" type="button" data-act="edit">Edit your details</button></section>
     </div></div>`);
   drawTotals();
   drawTeam();
+  if (!a.phone) onSubmit($('[data-form="phone"]'), "Saving…", async (f) => { me = await api("profile", { name: a.name, wallet: a.wallet, phone: f.get("phone") }); drawDashboard(); });
   const form = $('[data-form="claim"]');
   form.addEventListener("change", (e) => { if (e.target.name === "by") $("[data-find]").innerHTML = FIND[e.target.value]; });
   onSubmit(form, "Checking the blockchain…", async (f, msg) => {
@@ -254,8 +259,8 @@ app.addEventListener("click", async (e) => {
     catch { getSelection().selectAllChildren(link); }
   }
   if (act === "edit") {
-    $("[data-wallet]").innerHTML = `<h2>Your TAOT wallet</h2><form class="aff-form" data-form="edit">${profileFields(me.affiliate)}<button class="button primary" type="submit">Save changes</button><p class="aff-msg" role="alert" hidden></p><button class="aff-link" type="button" data-act="cancel">Cancel</button></form>`;
-    onSubmit($('[data-form="edit"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), wallet: f.get("wallet") }); drawDashboard(); });
+    $("[data-wallet]").innerHTML = `<h2>Your details</h2><form class="aff-form" data-form="edit">${profileFields(me.affiliate)}<button class="button primary" type="submit">Save changes</button><p class="aff-msg" role="alert" hidden></p><button class="aff-link" type="button" data-act="cancel">Cancel</button></form>`;
+    onSubmit($('[data-form="edit"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet") }); drawDashboard(); });
   }
 });
 
