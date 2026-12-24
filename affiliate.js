@@ -131,7 +131,7 @@ async function showMember() {
 
 function statusOf(c) {
   if (c.status === "pending") return ["In review", "wait", "The team is checking your receipt."];
-  if (c.status === "blocked") return ["Claimed by someone else", "bad", "Another affiliate claimed it first. The team will compare both receipts."];
+  if (c.status === "blocked") return ["Claimed by someone else", "bad", "Another affiliate already claimed this purchase or this buyer. The team will compare receipts."];
   if (c.status === "rejected") return ["Not approved", "bad", esc(c.note)];
   if (c.status === "paid") return ["Paid", "good", "Sent to your TAOT wallet."];
   return c.payableAt > Date.now() ? ["Approved", "good", `Payable from ${day(c.payableAt)} if the buyer hasn't sold.`] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
@@ -164,7 +164,7 @@ function drawTotals() {
       <p>${taot(c.amount)} ${c.usd == null ? "" : ` (${usd(c.usd)})`} · ${day(c.boughtAt)}${["blocked", "rejected"].includes(c.status) ? "" : ` · You earn <b>${taot(c.coins)}</b>`}</p>
       <p>${detail} <a href="https://basescan.org/tx/${c.paidTx || c.tx}" target="_blank" rel="noreferrer">${c.paidTx ? "See payment" : "See purchase"}</a></p></li>`;
   }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. Claim your first referral when a buyer sends you a receipt.</p>`;
-  const n = me.claims.filter((c) => c.status === "approved" || c.status === "paid").length;
+  const n = new Set(me.claims.filter((c) => c.status === "approved" || c.status === "paid").map((c) => c.buyer)).size; // buyers, not purchases
   const next = MILESTONES.find(([count]) => n < count);
   $("[data-miles]").innerHTML = `<p>${next ? `${next[0] - n} more approved to reach ${next[1]}.` : "You've reached every milestone."}</p>
     <ol class="aff-miles">${MILESTONES.map(([count, name]) => `<li class="${n >= count ? "on" : ""}"><b>${count}</b>${name}${n >= count ? " ✓" : ""}</li>`).join("")}</ol>`;
@@ -184,7 +184,7 @@ function drawDashboard() {
     ${a.sponsor ? `<p class="aff-by">Signed up by <b class="notranslate">${esc(a.sponsor)}</b></p>` : ""}
     <dl class="aff-totals" data-totals></dl>
     <div class="aff-links">
-      ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins in their first purchase.", `${page}?ref=${a.code}`, "Copy buyer link")}
+      ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins every time they buy.", `${page}?ref=${a.code}`, "Copy buyer link")}
       ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They join your Level 1, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}
     </div>
     <section class="aff-card aff-team"><h2>Your team</h2><div class="aff-levels" data-team></div></section>
@@ -217,7 +217,7 @@ function drawDashboard() {
     $("[data-find]").innerHTML = FIND.receipt;
     msg.className = c.status === "blocked" ? "aff-msg" : "aff-msg good";
     msg.textContent = c.status === "blocked"
-      ? "Another affiliate already claimed this purchase, so it isn't yours yet. The team has your receipt and will compare both."
+      ? "Another affiliate already claimed this purchase or this buyer, so it isn't yours yet. The team has your receipt and will compare."
       : `Purchase found and locked to you: ${taot(c.amount)} bought by ${short(c.buyer)}. If the team approves it, you earn ${taot(c.coins)}.`;
     msg.hidden = false;
     me.claims.unshift(c);
@@ -261,7 +261,7 @@ async function showInvite(code) {
     <a class="button primary" href="${COINBASE}" target="_blank" rel="noreferrer">See TAOT on Coinbase</a>
     <div class="aff-card"><h2>After you buy</h2><p>Send ${who} a screenshot of your receipt. You don't need an account here.</p></div>
     <div class="aff-card"><h2>Check the token address before you buy</h2><p class="aff-mono notranslate">${TAOT}</p></div>
-    <p>${name ? who : "The person who invited you"} may earn TAOT equal to 10% of the coins in your first purchase. Affiliates above them may earn up to 3.2% more. TAOT pays this separately, so you keep every coin you buy. TAOT can lose value, so only spend what you can afford to lose.</p>
+    <p>${name ? who : "The person who invited you"} may earn TAOT equal to 10% of the coins each time you buy. Affiliates above them may earn up to 3.2% more. TAOT pays this separately, so you keep every coin you buy. TAOT can lose value, so only spend what you can afford to lose.</p>
     <a href="/affiliate${name ? `?join=${code}` : ""}">Become an affiliate yourself</a></div>`);
   $("[data-shared]").hidden = true;
 }
