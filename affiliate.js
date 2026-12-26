@@ -166,7 +166,35 @@ function payout(c) {
   return c.payableAt > Date.now() ? ` · Will be paid out on <b>${at}</b>` : ` · Payout was due on <b>${at}</b>`;
 }
 
+/** Under the totals: which level the coins come from, and when each part is due. */
+const SOURCES = [["Your referrals", "10% of what your buyers buy"], ["Level 1", "2% plus a matching bonus, from people you signed up"], ["Level 2", "1%, from people your Level 1 signed up"]];
+const STAGES = [["pending", "in review", "wait"], ["approved", "approved", "good"], ["paid", "paid", "good"]];
+function drawBreakdown() {
+  const all = [...me.claims.map((c) => ({ ...c, level: 0 })), ...me.team.sales].filter((c) => STAGES.some(([s]) => s === c.status));
+  const sources = SOURCES.map(([title, rate], level) => {
+    const mine = all.filter((c) => c.level === level);
+    const parts = STAGES.map(([s, text, tone]) => [add(mine.filter((c) => c.status === s)), text, tone]).filter(([n]) => n > 0);
+    return `<li><div><b>${title}</b><small>${rate}</small></div><div class="earn"><b>${taot(add(mine))}</b>${parts.map(([n, text, tone]) => `<small class="${tone}">${taot(n)} ${text}</small>`).join("")}</div></li>`;
+  }).join("");
+  // One line per payout day. Coins still in review are listed apart from approved ones, since they may be turned down.
+  const days = new Map();
+  for (const c of all.filter((x) => x.status !== "paid").sort((x, y) => x.payableAt - y.payableAt)) {
+    const when = c.payableAt > Date.now() ? day(c.payableAt) : "Ready now", key = `${when} ${c.status}`;
+    if (!days.has(key)) days.set(key, { when, status: c.status, list: [] });
+    days.get(key).list.push(c);
+  }
+  const dates = [...days.values()].map(({ when, status, list }) => {
+    const from = SOURCES.map(([title], level) => [title, add(list.filter((c) => c.level === level))]).filter(([, n]) => n > 0);
+    const [label, tone] = status === "pending" ? ["If approved", "wait"] : ["Approved", "good"];
+    return `<li><div><b>${when === "Ready now" && status === "pending" ? "Waiting for review" : when}</b><small>${from.map(([title, n]) => `${title}: ${taot(n)}`).join(" · ")}</small></div><div class="earn"><b>${taot(add(list))}</b><small class="${tone}">${label}</small></div></li>`;
+  }).join("");
+  $("[data-breakdown]").innerHTML = `<div class="aff-level"><h3>Where your coins come from</h3><ul>${sources}</ul></div>
+    <div class="aff-level"><h3>When you'll be paid</h3><p>The team sends coins 7 days after each purchase, if the claim is approved and the buyer hasn't sold.</p>
+      ${dates ? `<ul tabindex="0" aria-label="Upcoming payouts">${dates}</ul>` : `<p class="aff-empty">${all.length ? "Everything you've earned has been paid." : "Nothing coming up yet."}</p>`}</div>`;
+}
+
 function drawTotals() {
+  drawBreakdown();
   $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${taot(earnings(s))}</dd></div>`).join("");
   $("[data-claims]").innerHTML = me.claims.length ? `<ul class="aff-claims">${me.claims.map((c) => {
     const [label, tone, detail] = statusOf(c);
@@ -209,6 +237,7 @@ function drawDashboard() {
     ${a.sponsor ? `<p class="aff-by">Signed up by <b class="notranslate">${esc(a.sponsor)}</b></p>` : ""}
     ${a.phone ? "" : `<section class="aff-card aff-addphone"><h2>Add your phone number</h2><p>We now ask every affiliate for one, so the team can reach you.</p><form class="aff-form" data-form="phone">${phoneField(null)}<button class="button primary" type="submit">Save phone number</button><p class="aff-msg" role="alert" hidden></p></form></section>`}
     <dl class="aff-totals" data-totals></dl>
+    <div class="aff-levels aff-breakdown" data-breakdown></div>
     <div class="aff-links">
       ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins every time they buy.", `${page}?ref=${a.code}`, "Copy buyer link")}
       ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They join your Level 1, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}

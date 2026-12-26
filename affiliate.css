@@ -114,11 +114,16 @@
 .aff-level li { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .aff-level li small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
 .aff-level .earn { flex: none; max-width: 45%; text-align: right; }
+.aff-breakdown { margin: 0 0 20px; } .aff-breakdown .aff-level { background: var(--panel-strong); }
+.aff-breakdown .aff-level:first-child ul { max-height: none; }
+.aff-breakdown small.good { color: var(--green); } .aff-breakdown small.wait { color: var(--blue-soft); }
 
 @media (max-width: 1240px) { .aff-top, .aff-dash, .aff-lower { grid-template-columns: minmax(0, 1fr); } .aff-top { gap: 26px; } }
 @media (max-width: 640px) {
   .aff-card { padding: 18px; }
   .aff-steps, .aff-ways, .aff-pair, .aff-rates, .aff-links, .aff-levels { grid-template-columns: minmax(0, 1fr); }
-  .aff-totals { gap: 8px; } .aff-totals div { padding: 12px; }
+  .aff-totals { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .aff-totals div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px; } .aff-totals dd { margin: 0; }
+  .aff-breakdown .earn { max-width: 56%; }
   .aff-form .button { width: 100%; }
 }
