@@ -116,6 +116,7 @@
 .aff-level .earn { flex: none; max-width: 45%; text-align: right; }
 .aff-breakdown { margin: 0 0 20px; } .aff-breakdown .aff-level { background: var(--panel-strong); }
 .aff-breakdown .aff-level > ul { max-height: 520px; }
+.aff-breakdown .aff-level:first-child > ul { max-height: 900px; }
 .aff-breakdown .aff-paid { margin-top: 22px; } .aff-breakdown a { color: var(--blue-soft); }
 .aff-breakdown .aff-source { display: block; } .aff-line { display: flex; justify-content: space-between; gap: 14px; }
 .aff-breakdown .aff-source ul { max-height: none; margin: 10px 0 0; padding-left: 14px; border-left: 2px solid var(--line); overflow: visible; }

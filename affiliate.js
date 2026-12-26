@@ -139,12 +139,12 @@ function statusOf(c) {
   if (c.status === "paid") return ["Paid", "good", "Sent to your TAOT wallet."];
   return c.payableAt > Date.now() ? ["Approved", "good", "The team will send the coins to your wallet if the buyer hasn't sold."] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
 }
-/** Everything this affiliate earns: their own referrals, and sales by their two levels. */
+/** Everything this affiliate earns: Level 1 is their own referrals; Levels 2 and 3 are sales by the affiliates under them. */
 const earnings = (status) => add([...me.claims, ...me.team.sales].filter((c) => c.status === status));
 
 const LEVELS = {
-  1: ["Level 1", "People you signed up", "You earn 2% of the coins their buyers buy, plus a matching bonus of 2% of what they earn on each sale.", "Nobody yet. Share your affiliate invite link to sign someone up."],
-  2: ["Level 2", "People your Level 1 signed up", "You earn 1% of the coins their buyers buy.", "Nobody yet. They appear here when your Level 1 signs people up."],
+  1: ["Level 2", "Affiliates you signed up", "You earn 2% of the coins their buyers buy, plus a 2% check match: 2% of the 10% they earn on each sale.", "Nobody yet. Share your affiliate invite link to sign someone up."],
+  2: ["Level 3", "Affiliates your Level 2 signed up", "You earn 1% of the coins their buyers buy.", "Nobody yet. They appear here when your Level 2 signs people up."],
 };
 function drawTeam() {
   $("[data-team]").innerHTML = [1, 2].map((n) => {
@@ -154,9 +154,9 @@ function drawTeam() {
   }).join("");
   $("[data-sales]").innerHTML = me.team.sales.length ? `<ul class="aff-claims">${me.team.sales.map((c) => {
     const [label, tone] = statusOf(c), k = c.kinds;
-    const parts = [k.level1 != null && `${taot(k.level1)} (2%)`, k.match != null && `${taot(k.match)} matching bonus`, k.level2 != null && `${taot(k.level2)} (1%)`].filter(Boolean).join(" + ");
-    return `<li><b><span class="notranslate">${esc(c.from)}</span> · Level ${c.level}</b><span class="st ${tone}">${label}</span><p>Their buyer bought ${taot(c.bought)} on ${day(c.boughtAt)}. You earn <b>${taot(c.coins)}</b>: ${parts}.${c.paidTx ? ` <a href="https://basescan.org/tx/${c.paidTx}" target="_blank" rel="noreferrer">See payment</a>` : ""}</p></li>`;
-  }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. You earn when a buyer referred by your Level 1 or Level 2 is claimed.</p>`;
+    const parts = [k.level1 != null && `${taot(k.level1)} (2% commission)`, k.match != null && `${taot(k.match)} (2% check match)`, k.level2 != null && `${taot(k.level2)} (1% commission)`].filter(Boolean).join(" + ");
+    return `<li><b><span class="notranslate">${esc(c.from)}</span> · Level ${c.level + 1}</b><span class="st ${tone}">${label}</span><p>Their buyer bought ${taot(c.bought)} on ${day(c.boughtAt)}. You earn <b>${taot(c.coins)}</b>: ${parts}.${c.paidTx ? ` <a href="https://basescan.org/tx/${c.paidTx}" target="_blank" rel="noreferrer">See payment</a>` : ""}</p></li>`;
+  }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. You earn when a buyer referred by your Level 2 or Level 3 is claimed.</p>`;
 }
 
 /** When a referral pays out: the end of the hold, to the minute. Paid claims say so in their status instead. */
@@ -167,10 +167,16 @@ function payout(c) {
 }
 
 /** Under the totals: which level the coins come from, and when each part is due. */
-const SOURCES = [["Your referrals", "10% of what your buyers buy"], ["Level 1", "2% plus a matching bonus, from people you signed up"], ["Level 2", "1%, from people your Level 1 signed up"]];
+const SOURCES = [
+  ["direct", "Level 1 · 10%", "What your own buyers buy"],
+  ["level1", "Level 2 · 2%", "What buyers of affiliates you signed up buy"],
+  ["level2", "Level 3 · 1%", "What buyers of affiliates your Level 2 signed up buy"],
+  ["match", "2% check match", "2% of the 10% earned by affiliates you signed up"],
+];
+const PARTS = { direct: "Level 1, 10%", level1: "Level 2, 2%", level2: "Level 3, 1%", match: "2% check match" };
 const STAGES = ["pending", "approved", "paid"];
 /** Who a commission is from: the buyer on your own referrals, or the affiliate who made the sale. */
-const saleFrom = (c) => (c.level ? `${esc(c.from)}'s sale` : `${esc(c.buyerName)}'s purchase`);
+const saleFrom = (c) => (c.kind === "direct" ? `${esc(c.buyerName)}'s purchase` : `${esc(c.from)}'s sale`);
 function payoutText(c) {
   if (c.status === "paid") return ["good", c.paidAt ? `Paid ${day(c.paidAt)}` : "Paid"];
   const later = c.payableAt > Date.now();
@@ -178,9 +184,10 @@ function payoutText(c) {
   return ["wait", later ? `In review, pays out ${day(c.payableAt)} if approved` : "In review"];
 }
 function drawBreakdown() {
-  const all = [...me.claims.map((c) => ({ ...c, level: 0 })), ...me.team.sales].filter((c) => STAGES.includes(c.status));
-  const sources = SOURCES.map(([title, rate], level) => {
-    const mine = all.filter((c) => c.level === level).sort((x, y) => y.boughtAt - x.boughtAt);
+  // One entry per commission, so the 2% and the check match on the same sale are listed apart.
+  const all = [...me.claims.map((c) => ({ ...c, kind: "direct" })), ...me.team.sales.flatMap((c) => Object.entries(c.kinds).map(([kind, coins]) => ({ ...c, kind, coins })))].filter((c) => STAGES.includes(c.status));
+  const sources = SOURCES.map(([kind, title, rate]) => {
+    const mine = all.filter((c) => c.kind === kind).sort((x, y) => y.boughtAt - x.boughtAt);
     return `<li class="aff-source"><div class="aff-line"><div><b>${title}</b><small>${rate}</small></div><b class="earn">${taot(add(mine))}</b></div>
       ${mine.length ? `<ul>${mine.map((c) => { const [tone, text] = payoutText(c); return `<li><div><b>${saleFrom(c)}</b><small class="${tone}">${text}</small></div><span class="earn">${taot(c.coins)}</span></li>`; }).join("")}</ul>` : ""}</li>`;
   }).join("");
@@ -193,7 +200,7 @@ function drawBreakdown() {
   }
   const dates = [...days.values()].map(({ when, status, list }) => {
     const [label, tone] = status === "pending" ? ["If approved", "wait"] : ["Approved", "good"];
-    const from = list.map((c) => `<small>${saleFrom(c)}${c.level ? ` (Level ${c.level})` : ""}: ${taot(c.coins)}</small>`).join("");
+    const from = list.map((c) => `<small>${saleFrom(c)} (${PARTS[c.kind]}): ${taot(c.coins)}</small>`).join("");
     return `<li><div><b>${when === "Ready now" && status === "pending" ? "Waiting for review" : when}</b>${from}</div><div class="earn"><b>${taot(add(list))}</b><small class="${tone}">${label}</small></div></li>`;
   }).join("");
   // Every payment already sent, and whose purchase or sale each part came from. One transaction can cover several.
@@ -203,11 +210,11 @@ function drawBreakdown() {
     sent.set(key, [...(sent.get(key) || []), c]);
   }
   const payments = [...sent.values()].map((list) => {
-    const from = list.map((c) => `<small>From ${saleFrom(c)}${c.level ? ` (Level ${c.level})` : ""}: ${taot(c.coins)}</small>`).join("");
+    const from = list.map((c) => `<small>From ${saleFrom(c)} (${PARTS[c.kind]}): ${taot(c.coins)}</small>`).join("");
     const link = list[0].paidTx ? `<small><a href="https://basescan.org/tx/${esc(list[0].paidTx)}" target="_blank" rel="noopener noreferrer">See payment</a></small>` : "";
     return `<li><div><b>${list[0].paidAt ? day(list[0].paidAt) : "Paid"}</b>${from}</div><div class="earn"><b>${taot(add(list))}</b><small class="good">Paid</small>${link}</div></li>`;
   }).join("");
-  $("[data-breakdown]").innerHTML = `<div class="aff-level"><h3>Where your coins come from</h3><ul tabindex="0" aria-label="Commissions by level">${sources}</ul></div>
+  $("[data-breakdown]").innerHTML = `<div class="aff-level"><h3>TAOT Team Commissions</h3><ul tabindex="0" aria-label="Commissions by level">${sources}</ul></div>
     <div class="aff-level"><h3>When you'll be paid</h3><p>The team sends coins 7 days after each purchase, if the claim is approved and the buyer hasn't sold.</p>
       ${dates ? `<ul tabindex="0" aria-label="Upcoming payouts">${dates}</ul>` : `<p class="aff-empty">${all.length ? "Everything you've earned has been paid." : "Nothing coming up yet."}</p>`}
       ${payments ? `<h3 class="aff-paid">What you've been paid</h3><ul tabindex="0" aria-label="Payments you've received">${payments}</ul>` : ""}</div>`;
@@ -259,7 +266,7 @@ function drawDashboard() {
     <div class="aff-levels aff-breakdown" data-breakdown></div>
     <div class="aff-links">
       ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins every time they buy.", `${page}?ref=${a.code}`, "Copy buyer link")}
-      ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They join your Level 1, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}
+      ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They join your Level 2, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}
     </div>
     <section class="aff-card aff-team"><h2>Your team</h2><div class="aff-levels" data-team></div></section>
     <div class="aff-dash"><div class="aff-stack">
