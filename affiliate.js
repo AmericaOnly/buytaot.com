@@ -173,7 +173,7 @@ const SOURCES = [
   ["level2", "Level 3 · 1%", "What buyers of affiliates your Level 2 signed up buy"],
   ["match", "2% check match", "2% of the 10% earned by affiliates you signed up"],
 ];
-const PARTS = { direct: "Level 1, 10%", level1: "Level 2, 2%", level2: "Level 3, 1%", match: "2% check match" };
+const PARTS = { direct: "Level 1 · 10%", level1: "Level 2 · 2%", match: "2% check match", level2: "Level 3 · 1%" };
 const STAGES = ["pending", "approved", "paid"];
 /** Who a commission is from: the buyer on your own referrals, or the affiliate who made the sale. */
 const saleFrom = (c) => (c.kind === "direct" ? `${esc(c.buyerName)}'s purchase` : `${esc(c.from)}'s sale`);
@@ -191,29 +191,14 @@ function drawBreakdown() {
     return `<li class="aff-source"><div class="aff-line"><div><b>${title}</b><small>${rate}</small></div><b class="earn">${taot(add(mine))}</b></div>
       ${mine.length ? `<ul>${mine.map((c) => { const [tone, text] = payoutText(c); return `<li><div><b>${saleFrom(c)}</b><small class="${tone}">${text}</small></div><span class="earn">${taot(c.coins)}</span></li>`; }).join("")}</ul>` : ""}</li>`;
   }).join("");
-  // One line per payout day. Coins still in review are listed apart from approved ones, since they may be turned down.
-  const days = new Map();
-  for (const c of all.filter((x) => x.status !== "paid").sort((x, y) => x.payableAt - y.payableAt)) {
-    const when = c.payableAt > Date.now() ? day(c.payableAt) : "Ready now", key = `${when} ${c.status}`;
-    if (!days.has(key)) days.set(key, { when, status: c.status, list: [] });
-    days.get(key).list.push(c);
-  }
-  const dates = [...days.values()].map(({ when, status, list }) => {
-    const [label, tone] = status === "pending" ? ["If approved", "wait"] : ["Approved", "good"];
-    const from = list.map((c) => `<small>${saleFrom(c)} (${PARTS[c.kind]}): ${taot(c.coins)}</small>`).join("");
-    return `<li><div><b>${when === "Ready now" && status === "pending" ? "Waiting for review" : when}</b>${from}</div><div class="earn"><b>${taot(add(list))}</b><small class="${tone}">${label}</small></div></li>`;
+  // One line per commission, so the 2% and the check match on the same sale each show their own amount.
+  const order = Object.keys(PARTS), line = (c, title, tone, label, link = "") => `<li><div><b>${PARTS[c.kind]}</b><small>From ${saleFrom(c)}</small><small>${title}</small></div><div class="earn"><b>${taot(c.coins)}</b><small class="${tone}">${label}</small>${link}</div></li>`;
+  const dates = all.filter((c) => c.status !== "paid").sort((x, y) => x.payableAt - y.payableAt || order.indexOf(x.kind) - order.indexOf(y.kind)).map((c) => {
+    const pending = c.status === "pending", when = c.payableAt > Date.now() ? `Pays out ${day(c.payableAt)}` : pending ? "Waiting for review" : "Ready now";
+    return line(c, when, pending ? "wait" : "good", pending ? "If approved" : "Approved");
   }).join("");
-  // Every payment already sent, and whose purchase or sale each part came from. One transaction can cover several.
-  const sent = new Map();
-  for (const c of all.filter((x) => x.status === "paid").sort((x, y) => y.paidAt - x.paidAt)) {
-    const key = c.paidTx || `${c.paidAt}`;
-    sent.set(key, [...(sent.get(key) || []), c]);
-  }
-  const payments = [...sent.values()].map((list) => {
-    const from = list.map((c) => `<small>From ${saleFrom(c)} (${PARTS[c.kind]}): ${taot(c.coins)}</small>`).join("");
-    const link = list[0].paidTx ? `<small><a href="https://basescan.org/tx/${esc(list[0].paidTx)}" target="_blank" rel="noopener noreferrer">See payment</a></small>` : "";
-    return `<li><div><b>${list[0].paidAt ? day(list[0].paidAt) : "Paid"}</b>${from}</div><div class="earn"><b>${taot(add(list))}</b><small class="good">Paid</small>${link}</div></li>`;
-  }).join("");
+  const payments = all.filter((c) => c.status === "paid").sort((x, y) => y.paidAt - x.paidAt || order.indexOf(x.kind) - order.indexOf(y.kind)).map((c) => line(c, c.paidAt ? day(c.paidAt) : "", "good", "Paid",
+    c.paidTx ? `<small><a href="https://basescan.org/tx/${esc(c.paidTx)}" target="_blank" rel="noopener noreferrer">See payment</a></small>` : "")).join("");
   $("[data-breakdown]").innerHTML = `<div class="aff-level"><h3>TAOT Team Commissions</h3><ul tabindex="0" aria-label="Commissions by level">${sources}</ul></div>
     <div class="aff-level"><h3>When you'll be paid</h3><p>The team sends coins 7 days after each purchase, if the claim is approved and the buyer hasn't sold.</p>
       ${dates ? `<ul tabindex="0" aria-label="Upcoming payouts">${dates}</ul>` : `<p class="aff-empty">${all.length ? "Everything you've earned has been paid." : "Nothing coming up yet."}</p>`}
