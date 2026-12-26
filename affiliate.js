@@ -168,13 +168,21 @@ function payout(c) {
 
 /** Under the totals: which level the coins come from, and when each part is due. */
 const SOURCES = [["Your referrals", "10% of what your buyers buy"], ["Level 1", "2% plus a matching bonus, from people you signed up"], ["Level 2", "1%, from people your Level 1 signed up"]];
-const STAGES = [["pending", "in review", "wait"], ["approved", "approved", "good"], ["paid", "paid", "good"]];
+const STAGES = ["pending", "approved", "paid"];
+/** Who a commission is from: the buyer on your own referrals, or the affiliate who made the sale. */
+const saleFrom = (c) => (c.level ? `${esc(c.from)}'s sale` : `${esc(c.buyerName)}'s purchase`);
+function payoutText(c) {
+  if (c.status === "paid") return ["good", c.paidAt ? `Paid ${day(c.paidAt)}` : "Paid"];
+  const later = c.payableAt > Date.now();
+  if (c.status === "approved") return ["good", later ? `Approved, pays out ${day(c.payableAt)}` : "Approved, ready to be paid"];
+  return ["wait", later ? `In review, pays out ${day(c.payableAt)} if approved` : "In review"];
+}
 function drawBreakdown() {
-  const all = [...me.claims.map((c) => ({ ...c, level: 0 })), ...me.team.sales].filter((c) => STAGES.some(([s]) => s === c.status));
+  const all = [...me.claims.map((c) => ({ ...c, level: 0 })), ...me.team.sales].filter((c) => STAGES.includes(c.status));
   const sources = SOURCES.map(([title, rate], level) => {
-    const mine = all.filter((c) => c.level === level);
-    const parts = STAGES.map(([s, text, tone]) => [add(mine.filter((c) => c.status === s)), text, tone]).filter(([n]) => n > 0);
-    return `<li><div><b>${title}</b><small>${rate}</small></div><div class="earn"><b>${taot(add(mine))}</b>${parts.map(([n, text, tone]) => `<small class="${tone}">${taot(n)} ${text}</small>`).join("")}</div></li>`;
+    const mine = all.filter((c) => c.level === level).sort((x, y) => y.boughtAt - x.boughtAt);
+    return `<li class="aff-source"><div class="aff-line"><div><b>${title}</b><small>${rate}</small></div><b class="earn">${taot(add(mine))}</b></div>
+      ${mine.length ? `<ul>${mine.map((c) => { const [tone, text] = payoutText(c); return `<li><div><b>${saleFrom(c)}</b><small class="${tone}">${text}</small></div><span class="earn">${taot(c.coins)}</span></li>`; }).join("")}</ul>` : ""}</li>`;
   }).join("");
   // One line per payout day. Coins still in review are listed apart from approved ones, since they may be turned down.
   const days = new Map();
@@ -184,15 +192,26 @@ function drawBreakdown() {
     days.get(key).list.push(c);
   }
   const dates = [...days.values()].map(({ when, status, list }) => {
-    const from = SOURCES.map(([title], level) => [title, add(list.filter((c) => c.level === level))]).filter(([, n]) => n > 0);
     const [label, tone] = status === "pending" ? ["If approved", "wait"] : ["Approved", "good"];
-    return `<li><div><b>${when === "Ready now" && status === "pending" ? "Waiting for review" : when}</b><small>${from.map(([title, n]) => `${title}: ${taot(n)}`).join(" · ")}</small></div><div class="earn"><b>${taot(add(list))}</b><small class="${tone}">${label}</small></div></li>`;
+    const from = list.map((c) => `<small>${saleFrom(c)}${c.level ? ` (Level ${c.level})` : ""}: ${taot(c.coins)}</small>`).join("");
+    return `<li><div><b>${when === "Ready now" && status === "pending" ? "Waiting for review" : when}</b>${from}</div><div class="earn"><b>${taot(add(list))}</b><small class="${tone}">${label}</small></div></li>`;
   }).join("");
-  $("[data-breakdown]").innerHTML = `<div class="aff-level"><h3>Where your coins come from</h3><ul>${sources}</ul></div>
+  // Every payment already sent, and whose purchase or sale each part came from. One transaction can cover several.
+  const sent = new Map();
+  for (const c of all.filter((x) => x.status === "paid").sort((x, y) => y.paidAt - x.paidAt)) {
+    const key = c.paidTx || `${c.paidAt}`;
+    sent.set(key, [...(sent.get(key) || []), c]);
+  }
+  const payments = [...sent.values()].map((list) => {
+    const from = list.map((c) => `<small>From ${saleFrom(c)}${c.level ? ` (Level ${c.level})` : ""}: ${taot(c.coins)}</small>`).join("");
+    const link = list[0].paidTx ? `<small><a href="https://basescan.org/tx/${esc(list[0].paidTx)}" target="_blank" rel="noopener noreferrer">See payment</a></small>` : "";
+    return `<li><div><b>${list[0].paidAt ? day(list[0].paidAt) : "Paid"}</b>${from}</div><div class="earn"><b>${taot(add(list))}</b><small class="good">Paid</small>${link}</div></li>`;
+  }).join("");
+  $("[data-breakdown]").innerHTML = `<div class="aff-level"><h3>Where your coins come from</h3><ul tabindex="0" aria-label="Commissions by level">${sources}</ul></div>
     <div class="aff-level"><h3>When you'll be paid</h3><p>The team sends coins 7 days after each purchase, if the claim is approved and the buyer hasn't sold.</p>
-      ${dates ? `<ul tabindex="0" aria-label="Upcoming payouts">${dates}</ul>` : `<p class="aff-empty">${all.length ? "Everything you've earned has been paid." : "Nothing coming up yet."}</p>`}</div>`;
+      ${dates ? `<ul tabindex="0" aria-label="Upcoming payouts">${dates}</ul>` : `<p class="aff-empty">${all.length ? "Everything you've earned has been paid." : "Nothing coming up yet."}</p>`}
+      ${payments ? `<h3 class="aff-paid">What you've been paid</h3><ul tabindex="0" aria-label="Payments you've received">${payments}</ul>` : ""}</div>`;
 }
-
 function drawTotals() {
   drawBreakdown();
   $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${taot(earnings(s))}</dd></div>`).join("");
