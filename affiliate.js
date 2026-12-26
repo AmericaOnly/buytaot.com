@@ -175,8 +175,8 @@ const SOURCES = [
 ];
 const PARTS = { direct: "Level 1 · 10%", level1: "Level 2 · 2%", match: "2% check match", level2: "Level 3 · 1%" };
 const STAGES = ["pending", "approved", "paid"];
-/** Who a commission is from: the buyer on your own referrals, or the affiliate who made the sale. */
-const saleFrom = (c) => (c.kind === "direct" ? `${esc(c.buyerName)}'s purchase` : `${esc(c.from)}'s sale`);
+/** Who a commission is from: the buyer, and on team sales the affiliate they came through. */
+const saleFrom = (c) => (c.kind === "direct" ? `${esc(c.buyerName)}'s purchase` : c.buyerName ? `${esc(c.buyerName)} through ${esc(c.from)}` : `${esc(c.from)}'s sale`);
 function payoutText(c) {
   if (c.status === "paid") return ["good", c.paidAt ? `Paid ${day(c.paidAt)}` : "Paid"];
   const later = c.payableAt > Date.now();
