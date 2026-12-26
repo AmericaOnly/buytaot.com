@@ -139,12 +139,15 @@ function statusOf(c) {
   if (c.status === "paid") return ["Paid", "good", "Sent to your TAOT wallet."];
   return c.payableAt > Date.now() ? ["Approved", "good", "The team will send the coins to your wallet if the buyer hasn't sold."] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
 }
-/** Everything this affiliate earns: Level 1 is their own referrals; Levels 2 and 3 are sales by the affiliates under them. */
+/**
+ * People are Level 1 (signed up by you) and Level 2 (signed up by them). Pay levels count the BUYER, as on the flyer:
+ * a buyer you bring in is Level 1 (10%), one from your Level 1 affiliate is Level 2 (2%), one from your Level 2 is Level 3 (1%).
+ */
 const earnings = (status) => add([...me.claims, ...me.team.sales].filter((c) => c.status === status));
 
 const LEVELS = {
-  1: ["Level 2", "Affiliates you signed up", "You earn 2% of the coins their buyers buy, plus a 2% check match: 2% of the 10% they earn on each sale.", "Nobody yet. Share your affiliate invite link to sign someone up."],
-  2: ["Level 3", "Affiliates your Level 2 signed up", "You earn 1% of the coins their buyers buy.", "Nobody yet. They appear here when your Level 2 signs people up."],
+  1: ["Level 1", "Affiliates you signed up", "You earn 2% of the coins their buyers buy, plus a 2% check match: 2% of the 10% they earn on each sale.", "Nobody yet. Share your affiliate invite link to sign someone up."],
+  2: ["Level 2", "Affiliates your Level 1 signed up", "You earn 1% of the coins their buyers buy.", "Nobody yet. They appear here when your Level 1 signs people up."],
 };
 function drawTeam() {
   $("[data-team]").innerHTML = [1, 2].map((n) => {
@@ -155,8 +158,8 @@ function drawTeam() {
   $("[data-sales]").innerHTML = me.team.sales.length ? `<ul class="aff-claims">${me.team.sales.map((c) => {
     const [label, tone] = statusOf(c), k = c.kinds;
     const parts = [k.level1 != null && `${taot(k.level1)} (2% commission)`, k.match != null && `${taot(k.match)} (2% check match)`, k.level2 != null && `${taot(k.level2)} (1% commission)`].filter(Boolean).join(" + ");
-    return `<li><b><span class="notranslate">${esc(c.from)}</span> · Level ${c.level + 1}</b><span class="st ${tone}">${label}</span><p>Their buyer bought ${taot(c.bought)} on ${day(c.boughtAt)}. You earn <b>${taot(c.coins)}</b>: ${parts}.${c.paidTx ? ` <a href="https://basescan.org/tx/${c.paidTx}" target="_blank" rel="noreferrer">See payment</a>` : ""}</p></li>`;
-  }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. You earn when a buyer referred by your Level 2 or Level 3 is claimed.</p>`;
+    return `<li><b><span class="notranslate">${esc(c.from)}</span> · Level ${c.level}</b><span class="st ${tone}">${label}</span><p>Their buyer bought ${taot(c.bought)} on ${day(c.boughtAt)}. You earn <b>${taot(c.coins)}</b>: ${parts}.${c.paidTx ? ` <a href="https://basescan.org/tx/${c.paidTx}" target="_blank" rel="noreferrer">See payment</a>` : ""}</p></li>`;
+  }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. You earn when a buyer referred by your Level 1 or Level 2 affiliates is claimed.</p>`;
 }
 
 /** When a referral pays out: the end of the hold, to the minute. Paid claims say so in their status instead. */
@@ -169,8 +172,8 @@ function payout(c) {
 /** Under the totals: which level the coins come from, and when each part is due. */
 const SOURCES = [
   ["direct", "Level 1 · 10%", "What your own buyers buy"],
-  ["level1", "Level 2 · 2%", "What buyers of affiliates you signed up buy"],
-  ["level2", "Level 3 · 1%", "What buyers of affiliates your Level 2 signed up buy"],
+  ["level1", "Level 2 · 2%", "What buyers from your Level 1 affiliates buy"],
+  ["level2", "Level 3 · 1%", "What buyers from your Level 2 affiliates buy"],
   ["match", "2% check match", "2% of the 10% earned by affiliates you signed up"],
 ];
 const PARTS = { direct: "Level 1 · 10%", level1: "Level 2 · 2%", match: "2% check match", level2: "Level 3 · 1%" };
@@ -251,7 +254,7 @@ function drawDashboard() {
     <div class="aff-levels aff-breakdown" data-breakdown></div>
     <div class="aff-links">
       ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins every time they buy.", `${page}?ref=${a.code}`, "Copy buyer link")}
-      ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They join your Level 2, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}
+      ${linkCard("join", "Affiliate invite link", "Send this to people who want to <b>become affiliates</b>. They become your Level 1, and you earn when their buyers buy.", `${page}?join=${a.code}`, "Copy invite link")}
     </div>
     <section class="aff-card aff-team"><h2>Your team</h2><div class="aff-levels" data-team></div></section>
     <div class="aff-dash"><div class="aff-stack">
