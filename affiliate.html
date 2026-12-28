@@ -103,14 +103,35 @@
               <li><b>Get their receipt</b><p>They buy on Coinbase or anywhere else, then send you a screenshot. That's all they do.</p></li>
               <li><b>Claim it</b><p>Upload the receipt. We find the purchase on the blockchain and lock it to you.</p></li>
             </ol>
-            <h2 class="aff-gap">Who earns what</h2>
-            <p>Every share is a percentage of the TAOT coins bought. TAOT pays it separately, so buyers keep every coin they buy.</p>
-            <ul class="aff-rates">
-              <li><b>10%</b><h3>Level 1: people you bring in</h3><p>Someone you refer buys TAOT. Every purchase counts, not just the first.</p></li>
-              <li><b>2%</b><h3>Level 2: people your Level 1 brings in</h3><p>An affiliate you signed up refers a buyer. You also get a <strong>2% check match</strong>: 2% of the 10% they earn.</p></li>
-              <li><b>1%</b><h3>Level 3: people your Level 2 brings in</h3><p>An affiliate your Level 1 signed up refers a buyer.</p></li>
-            </ul>
-            <p class="aff-eg"><b>Example:</b> a buyer buys 10,000 TAOT. The affiliate who referred them earns 1,000 TAOT. The person who signed up that affiliate earns 200, plus a 20 TAOT check match. The next person up earns 100.</p>
+            <!-- Also shown on the dashboard: affiliate.js copies this block. -->
+            <section class="aff-pay" data-pay>
+              <h2>How you get paid</h2>
+              <p>You're paid in TAOT, based on the number of coins bought, not the dollars spent.</p>
+              <p class="pay-eg">Example: a buyer buys 10,000 TAOT. <b>You earn:</b></p>
+              <ul class="pay-rows">
+                <li>
+                  <b class="pay-tag">Level 1</b><b class="pay-pct">10%</b>
+                  <div class="pay-how"><h3>You refer a buyer</h3><ol class="pay-chain"><li>You</li><li>Buyer</li></ol></div>
+                  <p class="pay-coins"><b>1,000</b> TAOT</p>
+                </li>
+                <li>
+                  <b class="pay-tag">Level 2</b><b class="pay-pct">2%</b>
+                  <div class="pay-how"><h3>An affiliate you signed up refers a buyer</h3><ol class="pay-chain"><li>You</li><li>Your affiliate</li><li>Buyer</li></ol></div>
+                  <p class="pay-coins"><b>200</b> TAOT</p>
+                </li>
+                <li>
+                  <b class="pay-tag">Level 3</b><b class="pay-pct">1%</b>
+                  <div class="pay-how"><h3>An affiliate they signed up refers a buyer</h3><ol class="pay-chain"><li>You</li><li>Your affiliate</li><li>Their affiliate</li><li>Buyer</li></ol></div>
+                  <p class="pay-coins"><b>100</b> TAOT</p>
+                </li>
+                <li class="pay-bonus">
+                  <b class="pay-tag">Bonus</b><b class="pay-pct">2%</b>
+                  <div class="pay-how"><h3>Check match on affiliates you signed up</h3><p>2% of the 10% they earn, on top of your Level 2 share.</p></div>
+                  <p class="pay-coins"><b>20</b> TAOT</p>
+                </li>
+              </ul>
+              <p class="pay-when"><b>When:</b> 7 days after the purchase, if the claim is approved and the buyer hasn't sold. TAOT pays it separately, so buyers keep every coin they buy.</p>
+            </section>
           </div>
 
           <!-- The affiliate's own pages, drawn by affiliate.js -->

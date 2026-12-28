@@ -244,6 +244,9 @@ const FIND = {
   wallet: `<label>Buyer's wallet<input name="wallet" required placeholder="0x…" autocomplete="off" spellcheck="false"><small>The wallet that received the TAOT.</small></label>`,
 };
 
+/** The payout picture from affiliate.html, so visitors and affiliates always see the same one. */
+const PAY = document.querySelector("[data-pay]").outerHTML;
+
 function drawDashboard() {
   const a = me.affiliate, page = `${location.origin}/affiliate`;
   const linkCard = (kind, title, text, url, label) => `<section class="aff-card aff-linkcard ${kind}"><h2>${title}</h2><p>${text}</p><span class="aff-mono notranslate" data-link>${esc(url)}</span><button class="button" type="button" data-act="copy" data-label="${label}">${label}</button></section>`;
@@ -251,6 +254,7 @@ function drawDashboard() {
     ${a.sponsor ? `<p class="aff-by">Signed up by <b class="notranslate">${esc(a.sponsor)}</b></p>` : ""}
     ${a.phone ? "" : `<section class="aff-card aff-addphone"><h2>Add your phone number</h2><p>We now ask every affiliate for one, so the team can reach you.</p><form class="aff-form" data-form="phone">${phoneField(null)}<button class="button primary" type="submit">Save phone number</button><p class="aff-msg" role="alert" hidden></p></form></section>`}
     <dl class="aff-totals" data-totals></dl>
+    ${PAY}
     <div class="aff-levels aff-breakdown" data-breakdown></div>
     <div class="aff-links">
       ${linkCard("buy", "Buyer link", "Send this to people who want to <b>buy TAOT</b>. You earn 10% of the coins every time they buy.", `${page}?ref=${a.code}`, "Copy buyer link")}
