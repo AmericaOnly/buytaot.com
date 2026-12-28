@@ -110,7 +110,8 @@ function show(html) {
 }
 
 const phoneField = (a) => `
-  <label>Phone number<input name="phone" type="tel" required maxlength="30" value="${esc(phoneText(a?.phone))}" autocomplete="tel"><small>Include the area code. Only the TAOT team can see it, and we'll use it to contact you about the affiliate program.</small></label>`;
+  <label>Phone number<input name="phone" type="tel" required maxlength="30" value="${esc(phoneText(a?.phone))}" autocomplete="tel"><small>Include the area code. Only the TAOT team can see it, and we'll use it to contact you about the affiliate program.</small></label>
+  <label class="aff-check"><input type="checkbox" name="texts" ${a?.texts ? "checked" : ""}><span>Text me about my affiliate account (optional)<small>By ticking this, you agree to get texts from The America Only Token LLC about your sign-ups, claims and payments. How often depends on your activity. Message and data rates may apply. Reply STOP to stop or HELP for help. You don't have to agree to join. See <a href="#rules" data-act="rules">Privacy in the program rules</a>.</small></span></label>`;
 const profileFields = (a) => `
   <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Jane D." autocomplete="off"><small>Everyone can see this name.</small></label>${phoneField(a)}
   <label>Your TAOT wallet<input name="wallet" required pattern="\\s*0x[0-9a-fA-F]{40}\\s*" title="0x and 40 more characters" value="${esc(a?.wallet)}" placeholder="0x…" autocomplete="off" spellcheck="false"><small>Your address on Base. We send your coins here, so check every character.</small></label>`;
@@ -129,7 +130,7 @@ async function showMember() {
       <label class="aff-check"><input type="checkbox" name="agree" required><span>I agree to the <a href="#rules" data-act="rules">program rules</a>. I'll tell people I earn a commission, and I won't promise that TAOT's price will go up.</span></label>
       <button class="button primary" type="submit">Become an affiliate</button><p class="aff-msg" role="alert" hidden></p></form></div>
     <button class="aff-link" type="button" data-act="signout">Sign out</button></div>`);
-  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: f.get("invitedBy") }); setInviter(null); drawDashboard(); });
+  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), texts: f.get("texts") === "on", wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: f.get("invitedBy") }); setInviter(null); drawDashboard(); });
 }
 
 function statusOf(c) {
@@ -274,11 +275,11 @@ function drawDashboard() {
       <section class="aff-card"><h2>Tokens from your team sales</h2><div data-sales></div></section>
     </div><div class="aff-stack">
       <section class="aff-card"><h2>Milestones</h2><div data-miles></div></section>
-      <section class="aff-card" data-wallet><h2>Your details</h2><p>TAOT wallet</p><p class="aff-mono notranslate">${esc(a.wallet)}</p>${a.phone ? `<p>Phone: <span class="notranslate">${esc(phoneText(a.phone))}</span></p>` : ""}<button class="aff-link" type="button" data-act="edit">Edit your details</button></section>
+      <section class="aff-card" data-wallet><h2>Your details</h2><p>TAOT wallet</p><p class="aff-mono notranslate">${esc(a.wallet)}</p>${a.phone ? `<p>Phone: <span class="notranslate">${esc(phoneText(a.phone))}</span></p><p>Account texts: ${a.texts ? "On" : "Off"}</p>` : ""}<button class="aff-link" type="button" data-act="edit">Edit your details</button></section>
     </div></div>`);
   drawTotals();
   drawTeam();
-  if (!a.phone) onSubmit($('[data-form="phone"]'), "Saving…", async (f) => { me = await api("profile", { name: a.name, wallet: a.wallet, phone: f.get("phone") }); drawDashboard(); });
+  if (!a.phone) onSubmit($('[data-form="phone"]'), "Saving…", async (f) => { me = await api("profile", { name: a.name, wallet: a.wallet, phone: f.get("phone"), texts: f.get("texts") === "on" }); drawDashboard(); });
   const form = $('[data-form="claim"]');
   form.addEventListener("change", (e) => { if (e.target.name === "by") $("[data-find]").innerHTML = FIND[e.target.value]; });
   onSubmit(form, "Checking the blockchain…", async (f, msg) => {
@@ -322,7 +323,7 @@ app.addEventListener("click", async (e) => {
   }
   if (act === "edit") {
     $("[data-wallet]").innerHTML = `<h2>Your details</h2><form class="aff-form" data-form="edit">${profileFields(me.affiliate)}<button class="button primary" type="submit">Save changes</button><p class="aff-msg" role="alert" hidden></p><button class="aff-link" type="button" data-act="cancel">Cancel</button></form>`;
-    onSubmit($('[data-form="edit"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet") }); drawDashboard(); });
+    onSubmit($('[data-form="edit"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), texts: f.get("texts") === "on", wallet: f.get("wallet") }); drawDashboard(); });
   }
 });
 
