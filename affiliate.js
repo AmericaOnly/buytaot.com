@@ -208,6 +208,27 @@ function drawBreakdown() {
       ${dates ? `<ul tabindex="0" aria-label="Upcoming payouts">${dates}</ul>` : `<p class="aff-empty">${all.length ? "Everything you've earned has been paid." : "Nothing coming up yet."}</p>`}
       ${payments ? `<h3 class="aff-paid">What you've been paid</h3><ul tabindex="0" aria-label="Payments you've received">${payments}</ul>` : ""}</div>`;
 }
+const monthName = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+let bonusOpen = false; // stays open when the dashboard is redrawn
+/** The leadership bonus: one line until it's opened, then the ranks, who counts, and each month's bonus. */
+function drawBonus() {
+  const b = me.bonus, el = $("[data-bonus]");
+  if (!b) return void (el.hidden = true);
+  const pct = (r) => `${r.bps / 100}%`, next = b.ranks.find((r) => r.need > b.count), more = next && next.need - b.count;
+  const months = b.months.filter((m) => m.open || m.coins > 0 || m.paid > 0);
+  el.open = bonusOpen;
+  el.innerHTML = `<summary><span class="bonus-star" aria-hidden="true">★</span><span class="bonus-title"><b>Team Leadership Bonus</b><small>${b.rank ? `You're a ${b.rank.name}, earning ${pct(b.rank)} of your team's sales every month` : "How to earn an extra 1% to 3% every month"}</small></span></summary>
+    <div class="bonus-body"><p>Sign up affiliates who buy TAOT, and you also earn a share of your team's sales. It's paid monthly, on top of your commissions.</p>
+      <ul class="pay-rows bonus-ranks">${b.ranks.map((r) => `<li class="${r === next ? "next" : ""}${b.rank?.name === r.name ? "on" : ""}"><b class="pay-tag">${pct(r)}</b><div class="pay-how"><h3>${r.name}</h3><p>Personally enroll ${r.need} TAOT affiliates who purchase TAOT.</p></div><b class="bonus-count">${b.rank?.name === r.name ? "Your rank" : b.count >= r.need ? "Reached" : `${b.count} of ${r.need}`}</b></li>`).join("")}</ul>
+      <p>${next ? `<b>${more} more</b> to reach ${next.name}.` : "<b>You've reached the top rank.</b>"} You're paid for your highest rank only.</p>
+      <div class="aff-levels"><div class="aff-level"><h3>Your monthly bonus</h3><ul>${months.map((m) => {
+        const [tone, text] = m.owed ? [m.open ? "wait" : "good", m.open ? "So far this month" : m.payableAt > Date.now() ? `Pays out from ${day(m.payableAt)}` : "Ready to be paid"] : m.paid ? ["good", `Paid ${day(m.payments.at(-1).paidAt)}`] : ["wait", "So far this month"];
+        const tx = m.payments.at(-1)?.paidTx;
+        return `<li><div><b>${monthName(m.month)}</b><small>${m.rank ? `${pct(m.rank)} of ` : ""}${taot(m.bought)} in team sales${m.rank ? "" : ". Reach Team Leader to earn from them"}</small></div><div class="earn"><b>${taot(m.owed || m.paid)}</b><small class="${tone}">${text}</small>${m.owed && m.paid ? `<small>${taot(m.paid)} already paid</small>` : ""}${tx ? `<small><a href="https://basescan.org/tx/${esc(tx)}" target="_blank" rel="noopener noreferrer">See payment</a></small>` : ""}</div></li>`;
+      }).join("")}</ul></div>
+      <div class="aff-level"><h3>Who counts <span>${b.count} of ${b.people.length}</span></h3>${b.people.length ? `<ul tabindex="0" aria-label="Affiliates you signed up">${b.people.map((p) => `<li><b class="notranslate">${esc(p.name)}</b><small class="${p.counts ? "good" : ""}">${p.counts ? "✓ Bought TAOT" : "No purchase found yet"}</small></li>`).join("")}</ul>` : `<p class="aff-empty">Nobody yet. Share your affiliate invite link to sign someone up.</p>`}</div></div>
+      <p class="bonus-fine">Team sales are approved purchases through affiliates you signed up and affiliates they signed up, not your own referrals. Your rank on the last day of the month sets that month's share, and the team pays it about 7 days later. If someone bought TAOT and isn't counted, they may have used a different wallet than the one they saved here. Ask the TAOT team to check it.</p></div>`;
+}
 function drawTotals() {
   drawBreakdown();
   $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${taot(earnings(s))}</dd></div>`).join("");
@@ -255,6 +276,7 @@ function drawDashboard() {
     ${a.sponsor ? `<p class="aff-by">Signed up by <b class="notranslate">${esc(a.sponsor)}</b></p>` : ""}
     ${a.phone ? "" : `<section class="aff-card aff-addphone"><h2>Add your phone number</h2><p>We now ask every affiliate for one, so the team can reach you.</p><form class="aff-form" data-form="phone">${phoneField(null)}<button class="button primary" type="submit">Save phone number</button><p class="aff-msg" role="alert" hidden></p></form></section>`}
     <dl class="aff-totals" data-totals></dl>
+    <details class="aff-bonus" data-bonus></details>
     ${PAY}
     <div class="aff-levels aff-breakdown" data-breakdown></div>
     <div class="aff-links">
@@ -279,6 +301,8 @@ function drawDashboard() {
     </div></div>`);
   drawTotals();
   drawTeam();
+  drawBonus();
+  $("[data-bonus]").addEventListener("toggle", (e) => { bonusOpen = e.target.open; });
   if (!a.phone) onSubmit($('[data-form="phone"]'), "Saving…", async (f) => { me = await api("profile", { name: a.name, wallet: a.wallet, phone: f.get("phone"), texts: f.get("texts") === "on" }); drawDashboard(); });
   const form = $('[data-form="claim"]');
   form.addEventListener("change", (e) => { if (e.target.name === "by") $("[data-find]").innerHTML = FIND[e.target.value]; });
@@ -336,7 +360,7 @@ async function showInvite(code) {
     <a class="button primary" href="${COINBASE}" target="_blank" rel="noreferrer">See TAOT on Coinbase</a>
     <div class="aff-card"><h2>After you buy</h2><p>Send ${who} a screenshot of your receipt. You don't need an account here.</p></div>
     <div class="aff-card"><h2>Check the token address before you buy</h2><p class="aff-mono notranslate">${TAOT}</p></div>
-    <p>${name ? who : "The person who invited you"} may earn TAOT equal to 10% of the coins each time you buy. Affiliates above them may earn up to 3.2% more. TAOT pays this separately, so you keep every coin you buy. TAOT can lose value, so only spend what you can afford to lose.</p>
+    <p>${name ? who : "The person who invited you"} may earn TAOT equal to 10% of the coins each time you buy. Affiliates above them may earn up to 9.2% more. TAOT pays this separately, so you keep every coin you buy. TAOT can lose value, so only spend what you can afford to lose.</p>
     <a href="/affiliate${name ? `?join=${code}` : ""}">Become an affiliate yourself</a></div>`);
   $("[data-shared]").hidden = true;
 }

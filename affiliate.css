@@ -102,6 +102,21 @@
 .pay-rows > .pay-bonus { border-color: var(--gold); background: linear-gradient(160deg, #a3122a, #6d0a1b); }
 .pay-bonus .pay-how p { margin-top: 4px; color: #ffe3e6; font-size: 0.93rem; }
 
+/* The leadership bonus: a single gold bar until it's opened. */
+.aff-bonus { margin: 0 0 20px; border: 1px solid var(--gold); border-radius: var(--radius-md); background: var(--panel-strong); }
+.aff-bonus summary { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 20px; border-radius: var(--radius-md); background: linear-gradient(100deg, rgba(232, 193, 88, 0.22), rgba(232, 193, 88, 0.04)); cursor: pointer; list-style: none; }
+.aff-bonus summary::-webkit-details-marker { display: none; }
+.aff-bonus summary::after { content: "" / ""; flex: none; width: 11px; height: 11px; margin: 0 6px 6px auto; border: solid var(--gold); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.aff-bonus[open] summary::after { margin-bottom: -6px; transform: rotate(225deg); }
+.bonus-star { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(160deg, #ffe9a3, #d9a431); color: #14120a; font-size: 1.3rem; }
+.bonus-title b { display: block; color: var(--gold); font-size: 1.2rem; font-weight: 900; } .bonus-title small { display: block; margin-top: 2px; font-size: 0.95rem; line-height: 1.4; }
+.bonus-body { padding: 18px 20px 20px; } .bonus-body p { margin: 0; color: var(--muted); } .bonus-body p b { color: var(--text); }
+.bonus-ranks > li { grid-template-columns: 128px minmax(0, 1fr) auto; min-height: 76px; } .bonus-ranks .pay-tag { font-size: 1.9rem; }
+.bonus-ranks .pay-how p { margin-top: 3px; font-size: 0.93rem; } .bonus-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bonus-ranks .on { border-color: var(--gold); background: rgba(232, 193, 88, 0.12); } .bonus-ranks .on .bonus-count { color: var(--gold); }
+.bonus-body .good { color: var(--green); } .bonus-body .wait { color: var(--blue-soft); }
+.bonus-body .aff-levels { margin: 16px 0; } .bonus-body .bonus-fine { font-size: 0.88rem; }
+
 .aff-level h3 { margin: 10px 0 0; font-size: 1.15rem; }
 .aff-invited { margin: 8px 0 0 !important; padding: 12px 16px; border: 1px solid rgba(232, 193, 88, 0.5); border-radius: 12px; background: rgba(232, 193, 88, 0.1); color: var(--text) !important; }
 .aff-addphone { max-width: 620px; margin-top: 20px; border-color: rgba(232, 193, 88, 0.5); }
@@ -147,6 +162,8 @@
   .aff-form .button { width: 100%; }
   .aff-pay { padding: 18px; }
   .pay-rows > li { grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; padding: 0 14px 14px 0; }
+  .bonus-ranks > li { grid-template-columns: 84px minmax(0, 1fr); padding: 0 14px 0 0; } .bonus-ranks .pay-tag { grid-row: span 2; font-size: 1.5rem; padding-right: 10px; }
+  .bonus-ranks .pay-how { grid-column: auto; padding: 12px 0 0; } .bonus-ranks .bonus-count { padding-bottom: 12px; font-size: 0.93rem; }
   .pay-tag { min-height: 54px; margin: 0; font-size: 0.95rem; }
   .pay-pct { font-size: 2rem; text-align: left; }
   .pay-how { grid-column: 1 / -1; padding: 12px 0 0 14px; }
