@@ -18,6 +18,7 @@ export default defineConfig({
         referral: resolve(__dirname, "referral.html"),
         ezway: resolve(__dirname, "ezway.html"),
         privacy: resolve(__dirname, "privacy/index.html"),
+        terms: resolve(__dirname, "terms/index.html"),
       },
     },
   },

@@ -111,7 +111,7 @@ function show(html) {
 
 const phoneField = (a) => `
   <label>Phone number<input name="phone" type="tel" required maxlength="30" value="${esc(phoneText(a?.phone))}" autocomplete="tel"><small>Include the area code. Only the TAOT team can see it, and we'll use it to contact you about the affiliate program.</small></label>
-  <label class="aff-check"><input type="checkbox" name="texts" ${a?.texts ? "checked" : ""}><span>Text me about my affiliate account (optional)<small>By ticking this, you agree to get texts from The America Only Token LLC about your sign-ups, claims and payments. How often depends on your activity. Message and data rates may apply. Reply STOP to stop or HELP for help. You don't have to agree to join. See <a href="#rules" data-act="rules">Privacy in the program rules</a>.</small></span></label>`;
+  <label class="aff-check"><input type="checkbox" name="texts" ${a?.texts ? "checked" : ""}><span>Text me about my affiliate account (optional)<small>By ticking this, you agree to get texts from The America Only Token LLC about your sign-ups, claims and payments. How often depends on your activity. Message and data rates may apply. Reply STOP to stop or HELP for help. You don't have to agree to join. See the <a href="/terms/#sms" target="_blank" rel="noopener">SMS Terms</a> and <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</small></span></label>`;
 const profileFields = (a) => `
   <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Jane D." autocomplete="off"><small>Everyone can see this name.</small></label>${phoneField(a)}
   <label>Your TAOT wallet<input name="wallet" required pattern="\\s*0x[0-9a-fA-F]{40}\\s*" title="0x and 40 more characters" value="${esc(a?.wallet)}" placeholder="0x…" autocomplete="off" spellcheck="false"><small>Your address on Base. We send your coins here, so check every character.</small></label>`;
@@ -386,3 +386,6 @@ else {
     if (token) showMember();
   })();
 }
+
+// The Terms page links straight to the program rules, which start closed.
+if (location.hash === "#rules") $("#rules").open = true;
