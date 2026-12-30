@@ -135,7 +135,7 @@
 .affiliate-page .aff-linkcard.join .button { background: var(--gold); color: #14120a; }
 
 .aff-team { margin: 20px 0; }
-.aff-levels { margin-top: 10px; }
+.aff-levels { margin-top: 10px; } [data-team] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .aff-level { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .aff-level h3 { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
 .aff-level h3 span { color: var(--gold); }

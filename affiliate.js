@@ -158,7 +158,7 @@ function statusOf(c) {
   return c.payableAt > Date.now() ? ["Approved", "good", "The team will send the coins to your wallet if the buyer hasn't sold."] : ["Ready to pay", "gold", "The team will send the coins to your wallet."];
 }
 /**
- * People are Level 1 (signed up by you) and Level 2 (signed up by them). Pay levels count the BUYER, as on the flyer:
+ * People are Level 1 (signed up by you) and Level 2 (signed up by them), and so on down. Pay levels count the BUYER, as on the flyer:
  * a buyer you bring in is Level 1 (10%), one from your Level 1 affiliate is Level 2 (2%), one from your Level 2 is Level 3 (1%).
  */
 const earnings = (status) => add([...me.claims, ...me.team.sales].filter((c) => c.status === status));
@@ -167,11 +167,15 @@ const LEVELS = {
   1: ["Level 1", "Affiliates you signed up", "You earn 2% of the coins their buyers buy, plus a 2% check match: 2% of the 10% they earn on each sale.", "Nobody yet. Share your affiliate invite link to sign someone up."],
   2: ["Level 2", "Affiliates your Level 1 signed up", "You earn 1% of the coins their buyers buy.", "Nobody yet. They appear here when your Level 1 signs people up."],
 };
+/** Level 3 and deeper are only there to see: commissions stop at the buyers of Level 2 affiliates. */
+const levelInfo = (n) => LEVELS[n] || [`Level ${n}`, `Affiliates your Level ${n - 1} signed up`, "They're on your team, but you don't earn when their buyers buy.", `Nobody yet. They appear here when your Level ${n - 1} signs people up.`];
 function drawTeam() {
-  $("[data-team]").innerHTML = [1, 2].map((n) => {
-    const [title, who, rate, empty] = LEVELS[n], people = [...me.team[`level${n}`]].sort((x, y) => y.coins - x.coins || y.joinedAt - x.joinedAt);
+  const deeper = me.team.deeper || [], last = Math.max(3, ...deeper.map((p) => p.level));
+  $("[data-team]").innerHTML = Array.from({ length: last }, (_, i) => i + 1).map((n) => {
+    const [title, who, rate, empty] = levelInfo(n);
+    const people = [...(n < 3 ? me.team[`level${n}`] : deeper.filter((p) => p.level === n))].sort((x, y) => (y.coins || 0) - (x.coins || 0) || y.joinedAt - x.joinedAt);
     return `<div class="aff-level"><h3>${title} <span>${people.length} ${people.length === 1 ? "person" : "people"}</span></h3><p><b>${who}.</b> ${rate}</p>
-      ${people.length ? `<ul tabindex="0" aria-label="${title}">${people.map((p) => `<li><div><b class="notranslate">${esc(p.name)}</b><small>${n === 2 ? `Signed up by <span class="notranslate">${esc(p.via)}</span>` : `Signed up ${p.signedUp} ${p.signedUp === 1 ? "person" : "people"}`} · ${p.referrals} approved ${p.referrals === 1 ? "referral" : "referrals"} · Joined ${day(p.joinedAt)}</small></div><div class="earn"><b>${taot(p.coins)}</b><small>for you</small></div></li>`).join("")}</ul>` : `<p class="aff-empty">${empty}</p>`}</div>`;
+      ${people.length ? `<ul tabindex="0" aria-label="${title}">${people.map((p) => `<li><div><b class="notranslate">${esc(p.name)}</b><small>${n > 1 ? `Signed up by <span class="notranslate">${esc(p.via)}</span>` : `Signed up ${p.signedUp} ${p.signedUp === 1 ? "person" : "people"}`} · ${p.referrals} approved ${p.referrals === 1 ? "referral" : "referrals"} · Joined ${day(p.joinedAt)}</small></div>${n < 3 ? `<div class="earn"><b>${taot(p.coins)}</b><small>for you</small></div>` : ""}</li>`).join("")}</ul>` : `<p class="aff-empty">${empty}</p>`}</div>`;
   }).join("");
   $("[data-sales]").innerHTML = me.team.sales.length ? `<ul class="aff-claims">${me.team.sales.map((c) => {
     const [label, tone] = statusOf(c), k = c.kinds;
