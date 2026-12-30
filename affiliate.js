@@ -426,6 +426,9 @@ function drawInviter() {
   document.querySelectorAll("[data-uninvited]").forEach((x) => { x.hidden = !!inviter; });
   $("[data-shared]").hidden = !inviter;
   if (inviter) el.innerHTML = inviteBanner();
+  const own = $("[data-own-email]"); // some people typed the inviter's email here
+  own.hidden = !inviter;
+  if (inviter) own.innerHTML = `Enter your own email, not <span class="notranslate">${esc(inviter.name)}</span>'s.`;
 }
 
 const params = new URLSearchParams(location.search), code = (key) => /^[a-z0-9]{4,20}$/.exec(params.get(key) || "")?.[0];
