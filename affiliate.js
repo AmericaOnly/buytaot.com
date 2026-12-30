@@ -112,7 +112,7 @@ function show(html) {
 const phoneField = (a) => `
   <label>Phone number<input name="phone" type="tel" required maxlength="30" value="${esc(phoneText(a?.phone))}" autocomplete="tel"><small>Include the area code. Only the TAOT team can see it, and we'll use it to contact you about the affiliate program.</small></label>`;
 const profileFields = (a) => `
-  <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Jane D." autocomplete="off"><small>Everyone can see this name.</small></label>${phoneField(a)}
+  <label>Leaderboard name<input name="name" required minlength="2" maxlength="40" value="${esc(a?.name)}" placeholder="Your name here" autocomplete="off"><small>Everyone can see this name.</small></label>${phoneField(a)}
   <label>Your TAOT wallet<input name="wallet" required pattern="\\s*0x[0-9a-fA-F]{40}\\s*" title="0x and 40 more characters" value="${esc(a?.wallet)}" placeholder="0x…" autocomplete="off" spellcheck="false"><small>Your address on Base. We send your coins here, so check every character.</small></label>`;
 
 let me = null;
