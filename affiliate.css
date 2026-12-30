@@ -74,6 +74,7 @@
 .aff-claims { margin: 12px 0 0; padding: 0; list-style: none; }
 .aff-claims li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .aff-claims p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.93rem; }
+.aff-claims .aff-joined { grid-column: 1 / -1; }
 .aff-claims .st { text-align: right; font-weight: 800; }
 .aff-claims .good { color: var(--green); } .aff-claims .wait { color: var(--blue-soft); } .aff-claims .bad { color: #ff9aa5; } .aff-claims .gold { color: var(--gold); }
 .aff-share { display: grid; gap: 12px; margin-top: 12px; }

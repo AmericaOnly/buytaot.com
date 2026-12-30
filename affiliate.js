@@ -232,11 +232,19 @@ function drawBonus() {
 function drawTotals() {
   drawBreakdown();
   $("[data-totals]").innerHTML = [["In review", "pending"], ["Approved", "approved"], ["Paid", "paid"]].map(([t, s]) => `<div><dt>${t}</dt><dd>${taot(earnings(s))}</dd></div>`).join("");
+  const asked = new Set(); // one button per buyer, however many times they bought
+  const joinedPart = (c) => {
+    if (!["approved", "paid"].includes(c.status) || asked.has(c.buyer)) return "";
+    asked.add(c.buyer);
+    if (c.joined === "approved") return `<p class="good">✓ Now an affiliate on your team</p>`;
+    if (c.joined === "pending") return `<p>You told us they became an affiliate. The team is checking.</p>`;
+    return `<div class="aff-joined">${c.joined === "rejected" ? "<p>The team couldn't confirm that they became an affiliate. You can send it in again.</p>" : ""}<button class="aff-link" type="button" data-act="joined" data-claim="${esc(c.id)}">Did they become an affiliate? Add them to your team</button></div>`;
+  };
   $("[data-claims]").innerHTML = me.claims.length ? `<ul class="aff-claims">${me.claims.map((c) => {
     const [label, tone, detail] = statusOf(c);
     return `<li><b class="notranslate">${esc(c.buyerName)}</b><span class="st ${tone}">${label}</span>
       <p>${taot(c.amount)} ${c.usd == null ? "" : ` (${usd(c.usd)})`} ${["blocked", "rejected"].includes(c.status) ? ` · ${day(c.boughtAt)}` : ` · You earn <b>${taot(c.coins)}</b>${payout(c)}`}</p>
-      <p>${detail} <a href="https://basescan.org/tx/${c.paidTx || c.tx}" target="_blank" rel="noreferrer">${c.paidTx ? "See payment" : "See purchase"}</a></p></li>`;
+      <p>${detail} <a href="https://basescan.org/tx/${c.paidTx || c.tx}" target="_blank" rel="noreferrer">${c.paidTx ? "See payment" : "See purchase"}</a></p>${joinedPart(c)}</li>`;
   }).join("")}</ul>` : `<p class="aff-empty" style="margin-top:14px">Nothing here yet. Claim your first referral when a buyer sends you a receipt.</p>`;
   const n = new Set(me.claims.filter((c) => c.status === "approved" || c.status === "paid").map((c) => c.buyer)).size; // buyers, not purchases
   const next = MILESTONES.find(([count]) => n < count);
@@ -289,6 +297,7 @@ function drawDashboard() {
       <section class="aff-card"><h2>Claim a referral</h2><p>Your buyer sends you their receipt. You do the rest here.</p>
         <form class="aff-form" data-form="claim">
           <label>Buyer's name<input name="buyerName" required minlength="2" maxlength="60" autocomplete="off"></label>
+          <label>Buyer's email or phone (optional)<input name="contact" maxlength="120" autocomplete="off" spellcheck="false"><small>If they become an affiliate later, this helps us add them to your team. Ask them before you share it.</small></label>
           <fieldset><legend>Find the purchase by</legend><div class="aff-ways">${[["receipt", "Amount and time"], ["transaction", "Transaction link"], ["wallet", "Buyer's wallet"]].map(([k, t]) => `<label><input type="radio" name="by" value="${k}" ${k === "receipt" ? "checked" : ""}>${t}</label>`).join("")}</div></fieldset>
           <div data-find>${FIND.receipt}</div>
           <label>Receipt screenshot<input name="receipt" type="file" accept="image/*" required><small>Crop out anything we don't need, like account numbers. Only the TAOT team can open it.</small></label>
@@ -311,7 +320,7 @@ function drawDashboard() {
   onSubmit(form, "Checking the blockchain…", async (f, msg) => {
     const by = f.get("by");
     const c = await api("claims", {
-      by, buyerName: f.get("buyerName"), amount: f.get("amount"), tx: f.get("tx"), wallet: f.get("wallet"),
+      by, buyerName: f.get("buyerName"), contact: f.get("contact"), amount: f.get("amount"), tx: f.get("tx"), wallet: f.get("wallet"),
       at: by === "receipt" ? momentIn(f.get("time"), f.get("zone")) : undefined, receipt: await prepareReceipt(f.get("receipt")),
     });
     form.reset();
@@ -347,10 +356,24 @@ app.addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(link.textContent); button.textContent = "Copied"; setTimeout(() => { button.textContent = button.dataset.label; }, 2000); }
     catch { getSelection().selectAllChildren(link); }
   }
+  if (act === "joined") {
+    const box = button.closest(".aff-joined");
+    box.innerHTML = `<form class="aff-form"><label>Their affiliate email or invite code<input name="who" required minlength="3" maxlength="120" autocomplete="off" spellcheck="false"><small>The team checks it, then adds them to your Level 1.</small></label><button class="button primary" type="submit">Send to the team</button><p class="aff-msg" role="alert" hidden></p><button class="aff-link" type="button" data-act="cancel">Cancel</button></form>`;
+    onSubmit($("form", box), "Sending…", async (f) => { me = await api("joined", { claim: button.dataset.claim, who: f.get("who") }); drawDashboard(); });
+    $("input", box).focus();
+  }
   if (act === "edit") {
     $("[data-wallet]").innerHTML = `<h2>Your details</h2><form class="aff-form" data-form="edit">${profileFields(me.affiliate)}<button class="button primary" type="submit">Save changes</button><p class="aff-msg" role="alert" hidden></p><button class="aff-link" type="button" data-act="cancel">Cancel</button></form>`;
     onSubmit($('[data-form="edit"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet") }); drawDashboard(); });
   }
+});
+
+// Coming back to an open dashboard shows the latest, unless something is being filled in.
+document.addEventListener("visibilitychange", async () => {
+  const busy = () => document.hidden || !token || !me?.affiliate || $(".aff-joined form, [data-form='edit']", app) || [...app.querySelectorAll("input:not([type='radio'])")].some((i) => i.value);
+  if (busy()) return;
+  const next = await api("me").catch(() => null);
+  if (next?.affiliate && !busy() && JSON.stringify(next) !== JSON.stringify(me)) { me = next; drawDashboard(); }
 });
 
 /** Where a buyer link leads: how to buy, and who earns from it. */
