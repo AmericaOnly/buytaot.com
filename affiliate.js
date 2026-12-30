@@ -71,6 +71,7 @@ function showLanding() {
   app.hidden = true;
   app.innerHTML = "";
   $('[data-view="landing"]').hidden = false;
+  drawInviter();
   emailForm.hidden = false;
   codeForm.hidden = true;
 }
@@ -107,6 +108,7 @@ function show(html) {
   $('[data-view="landing"]').hidden = true;
   app.innerHTML = html;
   app.hidden = false;
+  $("[data-shared]").hidden = false;
 }
 
 const phoneField = (a) => `
@@ -124,13 +126,28 @@ async function showMember() {
     return;
   }
   if (me.affiliate) return drawDashboard();
-  show(`<div class="aff-narrow"><h1 class="aff-title">One last step</h1><div class="aff-card"><h2>Your details</h2>
+  if (!inviter) {
+    show(`<div class="aff-narrow"><h1 class="aff-title">You need an invite</h1><div class="aff-card"><h2>Join with an invite</h2>
+      <p>There's no affiliate account for <b class="notranslate">${esc(me.email)}</b> yet, and the program is by invitation only. Already an affiliate? Sign out and use the email you joined with.</p>
+      <form class="aff-form" data-form="invite"><label>Invite link or code<input name="invite" required maxlength="120" autocomplete="off" spellcheck="false"><small>Ask a TAOT affiliate for theirs.</small></label>
+        <button class="button primary" type="submit">Continue</button><p class="aff-msg" role="alert" hidden></p></form></div>
+      <button class="aff-link" type="button" data-act="signout">Sign out</button></div>`);
+    $("[data-shared]").hidden = true;
+    onSubmit($('[data-form="invite"]'), "Checking…", async (f) => {
+      const text = String(f.get("invite")).trim().toLowerCase(), given = /[?&](?:join|ref)=([a-z0-9]+)/.exec(text)?.[1] || text;
+      if (/^[a-z0-9]{4,20}$/.test(given)) await noteInviter(given);
+      if (!inviter) throw new Error("We don't know that invite. Check it with the person who sent it.");
+      await showMember();
+    });
+    return;
+  }
+  show(`<div class="aff-narrow"><div class="aff-invite">${inviteBanner()}</div><h1 class="aff-title">One last step</h1><div class="aff-card"><h2>Your details</h2>
     <form class="aff-form" data-form="join">${profileFields(null)}
-      <label>Who invited you? (optional)<input name="invitedBy" maxlength="120" value="${esc(inviter?.code)}" placeholder="Their invite code or link" autocomplete="off" spellcheck="false"><small>${inviter ? `This is <span class="notranslate">${esc(inviter.name)}</span>'s code. ` : ""}They earn coins when your buyers buy, on top of your 10%. They'll see your leaderboard name, how many referrals you make and what they earn from them. You can't change this later.</small></label>
+      <p><b class="notranslate">${esc(inviter.name)}</b> and the affiliate who signed them up earn coins when your buyers buy, on top of your 10%. They'll see your leaderboard name, how many referrals you make and what they earn from them. You can't change who signed you up later.</p>
       <label class="aff-check"><input type="checkbox" name="agree" required><span>I agree to the <a href="#rules" data-act="rules">program rules</a>. I'll tell people I earn a commission, and I won't promise that TAOT's price will go up.</span></label>
       <button class="button primary" type="submit">Become an affiliate</button><p class="aff-msg" role="alert" hidden></p></form></div>
     <button class="aff-link" type="button" data-act="signout">Sign out</button></div>`);
-  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: f.get("invitedBy") }); setInviter(null); drawDashboard(); });
+  onSubmit($('[data-form="join"]'), "Saving…", async (f) => { me = await api("profile", { name: f.get("name"), phone: f.get("phone"), wallet: f.get("wallet"), agree: f.get("agree") === "on", invitedBy: inviter.code }); setInviter(null); drawDashboard(); });
 }
 
 function statusOf(c) {
@@ -395,10 +412,16 @@ async function noteInviter(code) {
   const name = await api(`invite/${code}`).then((r) => r.name, () => null);
   if (name) setInviter({ code, name });
 }
+/** Shown at the top while someone signs up, so they always see whose team they're joining. */
+const inviteBanner = () => `<span>You're signing up under</span><b class="notranslate">${esc(inviter.name)}</b><small>They invited you, and you'll be on their team.</small>`;
 function drawInviter() {
   const el = $("[data-inviter]");
   el.hidden = !inviter;
-  if (inviter) el.innerHTML = `<b class="notranslate">${esc(inviter.name)}</b> invited you to become a TAOT affiliate. Enter your email to join.`;
+  // The program is by invitation only: without an invite, visitors just see the sign-in.
+  document.querySelectorAll("[data-invited]").forEach((x) => { x.hidden = !inviter; });
+  document.querySelectorAll("[data-uninvited]").forEach((x) => { x.hidden = !!inviter; });
+  $("[data-shared]").hidden = !inviter;
+  if (inviter) el.innerHTML = inviteBanner();
 }
 
 const params = new URLSearchParams(location.search), code = (key) => /^[a-z0-9]{4,20}$/.exec(params.get(key) || "")?.[0];
