@@ -53,6 +53,8 @@
 .aff-toggle { display: flex; gap: 6px; }
 .aff-toggle button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--muted); font: 700 0.86rem Inter, sans-serif; cursor: pointer; }
 .aff-toggle button[aria-pressed="true"] { border-color: var(--blue-soft); background: rgba(52, 125, 255, 0.16); color: var(--text); }
+.aff-boards { margin-bottom: 14px; }
+.aff-boards p { margin: 10px 0 0; }
 .aff-board { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .aff-board li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; }
 .aff-board li:nth-child(-n + 3) { border-color: rgba(232, 193, 88, 0.5); }

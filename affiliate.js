@@ -92,15 +92,16 @@ $('[data-act="restart"]').addEventListener("click", () => { emailForm.hidden = f
 
 // ---------- leaderboard ----------
 const boardEl = $("[data-board]");
-let board = null, period = "month";
+let board = null, period = "month", ranking = "referrals";
 function drawBoard() {
-  const rows = board?.[period];
-  boardEl.innerHTML = `<div class="aff-head"><h2>Top affiliates</h2><div class="aff-toggle">
-    ${[["month", "This month"], ["allTime", "All time"]].map(([k, t]) => `<button type="button" data-period="${k}" aria-pressed="${k === period}">${t}</button>`).join("")}</div></div>
-    ${rows?.length ? `<ol class="aff-board">${rows.map((r, i) => `<li><span>#${i + 1}</span><b class="notranslate">${esc(r.name)}</b><span>${r.referrals} ${r.referrals === 1 ? "referral" : "referrals"}</span></li>`).join("")}</ol>`
-      : `<p class="aff-empty">${rows ? "No approved referrals yet. The first one takes the top spot." : board === false ? "The leaderboard can't load right now." : "Loading…"}</p>`}`;
+  const teams = ranking === "teams", rows = teams ? board && (board.teams?.[period] || []) : board?.[period];
+  const buttons = (name, now, list) => `<div class="aff-toggle">${list.map(([k, t]) => `<button type="button" data-${name}="${k}" aria-pressed="${k === now}">${t}</button>`).join("")}</div>`;
+  boardEl.innerHTML = `<div class="aff-head"><h2>Top affiliates</h2>${buttons("period", period, [["month", "This month"], ["allTime", "All time"]])}</div>
+    <div class="aff-boards">${buttons("ranking", ranking, [["referrals", "Referrals"], ["teams", "Total team sales"]])}<p>${teams ? "Their own sales plus the sales of everyone on their team, on every level." : "How many buyers each affiliate brought in."}</p></div>
+    ${rows?.length ? `<ol class="aff-board">${rows.map((r, i) => `<li><span>#${i + 1}</span><b class="notranslate">${esc(r.name)}</b>${teams ? "" : `<span>${r.referrals} ${r.referrals === 1 ? "referral" : "referrals"}</span>`}</li>`).join("")}</ol>`
+      : `<p class="aff-empty">${rows ? `No approved ${teams ? "sales" : "referrals"} yet. The first one takes the top spot.` : board === false ? "The leaderboard can't load right now." : "Loading…"}</p>`}`;
 }
-boardEl.addEventListener("click", (e) => { const p = e.target.dataset?.period; if (p) { period = p; drawBoard(); } });
+boardEl.addEventListener("click", (e) => { const { period: p, ranking: r } = e.target.dataset; if (!p && !r) return; period = p || period; ranking = r || ranking; drawBoard(); $(p ? `[data-period="${p}"]` : `[data-ranking="${r}"]`, boardEl).focus(); });
 async function loadBoard() { drawBoard(); board = await api("board").catch(() => false); drawBoard(); }
 
 // ---------- the affiliate's pages ----------
